@@ -128,7 +128,7 @@ OmniSift is an iOS Share Sheet workflow for that moment.
 
 Share text, links, articles, or screenshots from another app. Cloud AI extracts a title, summary, highlights, tags, named entities, and relations.
 
-The resulting card is stored locally on device. No account is required. No analytics or behavioral tracking.
+The resulting card is stored locally on device. No account is required. No advertising or cross-app tracking; privacy-minimized events never include knowledge content.
 
 It is not a replacement for writing long notes.
 
@@ -156,7 +156,7 @@ writeFile(outDir, "x-thread.zh.md", `
 生成的卡片保存在设备本地。
 
 无需账号。
-无分析追踪。
+不做广告或跨 App 追踪，最小化产品事件不包含知识内容。
 
 但也要说清楚：你主动分享的文本会发送到云端 AI 做处理，知漏不声称完全本地 AI。
 
@@ -179,7 +179,7 @@ On iOS, you share text, links, articles, or screenshots from another app. OmniSi
 The product boundary matters:
 
 - no account required
-- no analytics or behavioral tracking
+- no advertising or cross-app tracking; no knowledge content in product events
 - cards stored locally on device
 - shared text sent to cloud AI for processing only
 
@@ -200,7 +200,7 @@ writeFile(outDir, "linkedin.zh.md", `
 产品边界很明确：
 
 - 无需账号
-- 无分析追踪
+- 不做广告或跨 App 追踪，产品事件不含知识内容
 - 卡片保存在设备本地
 - 主动分享的文本仅在处理时发送到云端 AI
 
@@ -267,8 +267,8 @@ writeFile(outDir, "appstore-keyword-notes.md", `
 
 ## Current public metadata boundary
 
-- Free: 5 AI processing uses per day.
-- Pro: 50 AI processing uses per day.
+- Free: 5 AI processing uses per day plus the first weekly review after 4 processed cards.
+- Pro: weekly reviews, AI star-map organization, 50 uses per day, and 12 weeks of local history.
 - Price: ¥12/month or ¥68/year.
 - Do not mention lifetime or unlimited.
 `);

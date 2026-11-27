@@ -159,10 +159,35 @@ class AIProcessingService {
 
             DailyUsageTracker.incrementUsage()
             try? modelContext?.save()
+            trackProcessingMilestones()
         } catch {
             card.status = .failed
             card.errorMessage = error.localizedDescription
             try? modelContext?.save()
+        }
+    }
+
+    private func trackProcessingMilestones() {
+        guard let modelContext else { return }
+        let processedRaw = ProcessingStatus.processed.rawValue
+        var descriptor = FetchDescriptor<InsightCard>(
+            predicate: #Predicate { $0.statusRawValue == processedRaw }
+        )
+        descriptor.fetchLimit = 11
+        let count = (try? modelContext.fetchCount(descriptor)) ?? 0
+        if count >= 1 {
+            GrowthAnalytics.shared.track(
+                .firstCardProcessed,
+                counts: ["processed_card_count": 1],
+                onceKey: "first_card_processed"
+            )
+        }
+        for milestone in [4, 10] where count >= milestone {
+            GrowthAnalytics.shared.track(
+                .processedCardMilestone,
+                counts: ["processed_card_count": milestone],
+                onceKey: "processed_cards_\(milestone)"
+            )
         }
     }
 

@@ -1,16 +1,16 @@
 import SwiftUI
-import SwiftData
 import UniformTypeIdentifiers
 import UIKit
 
 struct ShareExtensionView: View {
     let extensionContext: NSExtensionContext?
 
-    @Environment(\.modelContext) private var modelContext
     @State private var extractedText: String = ""
     @State private var isLoading = true
     @State private var isSaving = false
+    @State private var hasSaved = false
     @State private var saveErrorMessage: String?
+    @State private var saveFeedbackMessage: String?
     @State private var sourceApp: String?
     @State private var sourceURLString: String?
     @State private var sourceTitle: String?
@@ -40,6 +40,7 @@ struct ShareExtensionView: View {
         }
         .preferredColorScheme(.dark)
         .task {
+            enqueueGrowthEvent(.captureStarted, source: .shareExtension)
             await extractContent()
         }
     }
@@ -65,6 +66,11 @@ struct ShareExtensionView: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Color(red: 1.0, green: 0.44, blue: 0.36))
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+            }
+
+            if let saveFeedbackMessage {
+                saveFeedbackRow(saveFeedbackMessage)
                     .padding(.horizontal, 20)
             }
 
@@ -146,6 +152,7 @@ struct ShareExtensionView: View {
                     .background(.white.opacity(0.10), in: Circle())
             }
             .accessibilityLabel(strings.cancel)
+            .disabled(isSaving)
         }
     }
 
@@ -247,14 +254,16 @@ struct ShareExtensionView: View {
             Task { await saveAndDismiss() }
         } label: {
             HStack(spacing: 10) {
-                if isSaving {
+                if hasSaved {
+                    Image(systemName: "checkmark.circle.fill")
+                } else if isSaving || isLoading {
                     ProgressView()
                         .controlSize(.small)
                         .tint(.white)
                 } else {
                     Image(systemName: "sparkles.rectangle.stack.fill")
                 }
-                Text(isSaving ? strings.saving : strings.save)
+                Text(saveButtonText)
             }
             .font(.headline.weight(.bold))
             .foregroundStyle(.white)
@@ -267,12 +276,14 @@ struct ShareExtensionView: View {
             }
         }
         .disabled(!canSave)
-        .opacity(canSave ? 1 : 0.48)
+        .opacity(canSave || isLoading || hasSaved ? 1 : 0.48)
     }
 
     private var saveButtonBackground: some ShapeStyle {
         LinearGradient(
-            colors: canSave
+            colors: hasSaved
+            ? [Color(red: 0.16, green: 0.74, blue: 0.44), Color(red: 0.14, green: 0.58, blue: 0.50)]
+            : canSave || isLoading
             ? [Color(red: 0.12, green: 0.66, blue: 0.60), Color(red: 0.14, green: 0.38, blue: 0.72)]
             : [Color.white.opacity(0.12), Color.white.opacity(0.08)],
             startPoint: .topLeading,
@@ -281,7 +292,14 @@ struct ShareExtensionView: View {
     }
 
     private var canSave: Bool {
-        !extractedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving && !isLoading
+        !extractedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving && !isLoading && !hasSaved
+    }
+
+    private var saveButtonText: String {
+        if hasSaved { return strings.saved }
+        if isSaving { return strings.saving }
+        if isLoading { return strings.preparingCapture }
+        return strings.save
     }
 
     private var previewText: String {
@@ -301,12 +319,17 @@ struct ShareExtensionView: View {
     }
 
     private var previewStatusText: String {
+        if hasSaved { return strings.shareSavedFeedback }
+        if isSaving { return strings.shareSavingFeedback }
         if isLoading { return strings.extractingStatus }
         return strings.shareReadyToLight
     }
 
     private var statusText: String {
-        switch extractionStatus {
+        if hasSaved {
+            return strings.shareSavedStatus
+        }
+        return switch extractionStatus {
         case .notNeeded: strings.capture
         case .pending: strings.extractingStatus
         case .fullText: strings.fullTextStatus
@@ -320,6 +343,26 @@ struct ShareExtensionView: View {
         let cleaned = value?.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let cleaned, !cleaned.isEmpty else { return nil }
         return cleaned
+    }
+
+    @ViewBuilder
+    private func saveFeedbackRow(_ message: String) -> some View {
+        HStack(spacing: 10) {
+            if isSaving {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(.white)
+            } else {
+                Image(systemName: hasSaved ? "checkmark.circle.fill" : "info.circle.fill")
+                    .font(.caption.weight(.bold))
+            }
+            Text(message)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.white.opacity(0.78))
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: - Content Extraction
@@ -337,26 +380,65 @@ struct ShareExtensionView: View {
             guard let attachments = item.attachments else { continue }
 
             for provider in attachments {
+                // Safari often exposes a direct URL before richer page metadata. Save that path first
+                // so first-time capture is not blocked by slower DOM extraction.
+                if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
+                    if let item = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) {
+                        payload.merge(urlItem: item)
+                        if payload.hasSaveableContent {
+                            apply(payload: payload, isLoading: false)
+                            return
+                        }
+                    }
+                }
                 if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
                     if let text = try? await provider.loadItem(
                         forTypeIdentifier: UTType.plainText.identifier
                     ) as? String {
                         payload.merge(text: text)
+                        if payload.hasSaveableContent {
+                            apply(payload: payload, isLoading: false)
+                            return
+                        }
                     }
                 }
-
                 if provider.hasItemConformingToTypeIdentifier(UTType.text.identifier) {
                     if let item = try? await provider.loadItem(forTypeIdentifier: UTType.text.identifier) {
                         payload.merge(textItem: item)
+                        if payload.hasSaveableContent {
+                            apply(payload: payload, isLoading: false)
+                            return
+                        }
                     }
                 }
+            }
+        }
 
-                if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
-                    if let item = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) {
-                        payload.merge(urlItem: item)
+        for item in items {
+            guard let attachments = item.attachments else { continue }
+
+            for provider in attachments {
+                if provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier) {
+                    if let item = try? await provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier) {
+                        payload.merge(propertyListItem: item)
+                        if payload.hasSaveableContent {
+                            apply(payload: payload, isLoading: false)
+                            return
+                        }
                     }
                 }
+            }
+        }
 
+        if payload.hasSaveableContent {
+            apply(payload: payload, isLoading: false)
+            return
+        }
+
+        for item in items {
+            guard let attachments = item.attachments else { continue }
+
+            for provider in attachments {
                 if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
                     if let item = try? await provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier) {
                         await payload.merge(fileURLItem: item)
@@ -368,15 +450,14 @@ struct ShareExtensionView: View {
                         await payload.merge(imageItem: item)
                     }
                 }
-
-                if provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier) {
-                    if let item = try? await provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier) {
-                        payload.merge(propertyListItem: item)
-                    }
-                }
             }
         }
 
+        apply(payload: payload, isLoading: false)
+    }
+
+    private func apply(payload: SharedContentPayload, isLoading: Bool) {
+        guard !hasSaved else { return }
         extractedText = payload.bestText
         sourceURLString = payload.urlString
         sourceTitle = payload.title
@@ -384,7 +465,7 @@ struct ShareExtensionView: View {
         extractionStatus = payload.extractionStatus
         contentType = payload.contentType
         captureMethod = payload.captureMethod
-        isLoading = false
+        self.isLoading = isLoading
     }
 
     // MARK: - Actions
@@ -392,10 +473,13 @@ struct ShareExtensionView: View {
     private func saveAndDismiss() async {
         guard !extractedText.isEmpty else { return }
         isSaving = true
+        hasSaved = false
         saveErrorMessage = nil
-        await Task.yield()
+        saveFeedbackMessage = strings.shareSavingFeedback
+        UINotificationFeedbackGenerator().prepare()
+        try? await Task.sleep(for: .milliseconds(80))
 
-        let card = InsightCard(
+        let capture = QueuedSharedCapture(
             rawText: extractedText,
             sourceApp: sourceApp,
             sourceURLString: sourceURLString,
@@ -405,24 +489,29 @@ struct ShareExtensionView: View {
             contentType: contentType,
             captureMethod: captureMethod
         )
-        modelContext.insert(card)
 
         do {
-            try modelContext.save()
+            try enqueueSharedCapture(capture)
+            enqueueGrowthEvent(.captureSucceeded, source: .shareExtension)
         } catch {
-            modelContext.delete(card)
             try? deleteSharedAttachment(fileName: attachmentFileName)
             attachmentFileName = nil
             saveErrorMessage = strings.shareSaveError
+            saveFeedbackMessage = nil
             isSaving = false
             return
         }
 
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        hasSaved = true
         isSaving = false
+        saveFeedbackMessage = strings.shareSavedFeedback
+        try? await Task.sleep(for: .milliseconds(700))
         dismiss()
     }
 
     private func cancelAndDismiss() {
+        guard !isSaving else { return }
         try? deleteSharedAttachment(fileName: attachmentFileName)
         attachmentFileName = nil
         dismiss()
@@ -559,6 +648,10 @@ private struct SharedContentPayload {
             return AppStrings(rawPreferenceValue: OutputLanguagePreference.stored.rawValue).imageCapturedForOCR
         }
         return urlString ?? title ?? ""
+    }
+
+    var hasSaveableContent: Bool {
+        !bestText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var extractionStatus: ExtractionStatus {

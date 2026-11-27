@@ -15,6 +15,13 @@ class SubscriptionService {
     /// Entitlement identifier configured in RevenueCat dashboard
     static let entitlementID = "pro"
 
+    static var backendAppSecret: String? {
+        if let secret = Bundle.main.configuredString(forInfoDictionaryKey: "OMNISIFT_IOS_APP_SECRET") {
+            return secret
+        }
+        return Bundle.main.secretPlistString(forKey: "OMNISIFT_IOS_APP_SECRET")
+    }
+
     /// RevenueCat API key injected from local config or the ignored Secrets.plist.
     static let apiKey: String? = {
         if let key = Bundle.main.configuredString(forInfoDictionaryKey: "REVENUECAT_API_KEY") {

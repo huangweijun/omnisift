@@ -65,3 +65,9 @@ Growth/app-launch-growth-playbook.md
 *.png
 !OmniSift/Resources/Assets.xcassets/**/*.png
 !PromoVideo/public/app-icon.png
+# Local temporary files and generated promo-video artifacts
+/tmp/
+PromoVideoHyperframes/node_modules/
+PromoVideoHyperframes/renders/
+PromoVideoHyperframes/snapshots/
+!PromoVideoHyperframes/assets/app-icon.png

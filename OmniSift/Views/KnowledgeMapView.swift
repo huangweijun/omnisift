@@ -3,6 +3,7 @@ import SwiftData
 
 struct KnowledgeMapView: View {
     @Environment(KnowledgeCompassService.self) private var compassService
+    @Environment(SubscriptionService.self) private var subscriptionService
     @Query(sort: \InsightCard.createdAt, order: .reverse) private var cards: [InsightCard]
     @Query(sort: \Topic.lastUpdatedAt, order: .reverse) private var topics: [Topic]
     @Query(sort: \TopicHierarchyNode.sortOrder) private var hierarchyNodes: [TopicHierarchyNode]
@@ -10,6 +11,7 @@ struct KnowledgeMapView: View {
     @Query(sort: \KnowledgeRelation.createdAt, order: .reverse) private var relations: [KnowledgeRelation]
     @State private var focusedHierarchyNodeID: String?
     @State private var selectedGalaxySystem: KnowledgeStarSystem?
+    @State private var showReviewPaywall = false
     @AppStorage(UserDefaultsKeys.outputLanguagePreference, store: UserDefaults(suiteName: appGroupID))
     private var outputLanguageRawValue = OutputLanguagePreference.automatic.rawValue
 
@@ -47,6 +49,8 @@ struct KnowledgeMapView: View {
                             onBack: moveGalaxyFocusBack
                         )
                         compassSection
+                        reviewHistoryEntry
+                        reviewUpgradeEntry
                         needsAttentionSection
                     }
                 }
@@ -66,8 +70,14 @@ struct KnowledgeMapView: View {
                     )
                 }
             }
+            .sheet(isPresented: $showReviewPaywall) {
+                ProPaywallView(source: .weeklyReview)
+            }
             .task(id: processedCards.count) {
-                await compassService.generateIfNeeded(cards: cards)
+                await compassService.generateIfNeeded(
+                    cards: cards,
+                    isPremium: subscriptionService.isPremium
+                )
             }
         }
     }
@@ -151,12 +161,94 @@ struct KnowledgeMapView: View {
             report: compassService.report,
             generatedAt: compassService.generatedAt,
             isGenerating: compassService.isGenerating,
-            errorMessage: compassService.lastRunError,
+            errorMessage: reviewStatusMessage,
             processedCount: processedCards.count,
             strings: strings,
             isImmersive: true
         ) {
-            Task { await compassService.generateNow(cards: cards) }
+            generateOrUpgradeReview()
+        }
+        .onAppear {
+            compassService.markCurrentReviewViewed()
+        }
+    }
+
+    private var reviewStatusMessage: String? {
+        if let error = compassService.lastRunError { return error }
+        guard let denial = compassService.lastDenialReason else { return nil }
+        return strings.weeklyReviewDenial(denial)
+    }
+
+    @ViewBuilder
+    private var reviewHistoryEntry: some View {
+        if !compassService.reviews.isEmpty {
+            NavigationLink {
+                WeeklyReviewHistoryView(reviews: compassService.reviews)
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 42, height: 42)
+                        .background(Color.teal, in: RoundedRectangle(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(strings.weeklyReviewHistory)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(strings.reviewHistoryCount(compassService.reviews.count))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(14)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private var reviewUpgradeEntry: some View {
+        if !compassService.reviews.isEmpty && !subscriptionService.isPremium {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(strings.keepWeeklyReviewsComing, systemImage: "crown.fill")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Text(strings.weeklyReviewUpgradeDescription)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button {
+                    showReviewPaywall = true
+                } label: {
+                    Text(strings.startSevenDayTrial)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(16)
+            .background(Color.accentColor.opacity(0.09), in: RoundedRectangle(cornerRadius: 18))
+        }
+    }
+
+    private func generateOrUpgradeReview() {
+        let decision = compassService.generationDecision(
+            cards: cards,
+            isPremium: subscriptionService.isPremium
+        )
+        if decision == .denied(.proRequired) {
+            showReviewPaywall = true
+            return
+        }
+        Task {
+            await compassService.generateNow(
+                cards: cards,
+                isPremium: subscriptionService.isPremium
+            )
         }
     }
 
@@ -414,6 +506,7 @@ private struct SignalTile: View {
 
 struct KnowledgeCompassView: View {
     @Environment(KnowledgeCompassService.self) private var compassService
+    @Environment(SubscriptionService.self) private var subscriptionService
     @Query(sort: \InsightCard.createdAt, order: .reverse) private var cards: [InsightCard]
     @AppStorage(UserDefaultsKeys.outputLanguagePreference, store: UserDefaults(suiteName: appGroupID))
     private var outputLanguageRawValue = OutputLanguagePreference.automatic.rawValue
@@ -443,12 +536,17 @@ struct KnowledgeCompassView: View {
                         report: compassService.report,
                         generatedAt: compassService.generatedAt,
                         isGenerating: compassService.isGenerating,
-                        errorMessage: compassService.lastRunError,
+                        errorMessage: reviewStatusMessage,
                         processedCount: processedCards.count,
                         strings: strings,
                         isImmersive: true
                     ) {
-                        Task { await compassService.generateNow(cards: cards) }
+                        Task {
+                            await compassService.generateNow(
+                                cards: cards,
+                                isPremium: subscriptionService.isPremium
+                            )
+                        }
                     }
                 }
                 .padding(20)
@@ -456,9 +554,18 @@ struct KnowledgeCompassView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .task(id: processedCards.count) {
-                await compassService.generateIfNeeded(cards: cards)
+                await compassService.generateIfNeeded(
+                    cards: cards,
+                    isPremium: subscriptionService.isPremium
+                )
             }
         }
+    }
+
+    private var reviewStatusMessage: String? {
+        if let error = compassService.lastRunError { return error }
+        guard let denial = compassService.lastDenialReason else { return nil }
+        return strings.weeklyReviewDenial(denial)
     }
 }
 

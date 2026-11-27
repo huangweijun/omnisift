@@ -70,8 +70,8 @@ for (const phrase of [
   "iOS Share Sheet",
   "stored locally on device",
   "cloud AI for processing only",
-  "Free: 5 AI processing uses per day",
-  "OmniSift Pro: designed for 50 AI processing uses per day",
+  "First weekly review: free after 4 processed cards",
+  "OmniSift Pro: 50 AI processing uses per day, weekly reviews, AI star-map organization, and up to 12 weeks of local review history",
   "App Store: https://apps.apple.com/us/app/omnisift/id6773056945?uo=4",
   "Current release: v1.0.0 is live on the App Store"
 ]) {

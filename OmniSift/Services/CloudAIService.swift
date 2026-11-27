@@ -4,7 +4,7 @@ import Foundation
 /// This replaces local model inference to avoid OOM on devices with limited RAM.
 actor CloudAIService {
     /// API configuration
-    private let chatEndpoint = URL(string: "https://www.xuanduai.com/api/ios/chat")!
+    private let chatEndpoint = URL(string: "https://api.omnisift.cn/api/ios/chat")!
     private var appSecret: String? {
         if let secret = Bundle.main.configuredString(forInfoDictionaryKey: "OMNISIFT_IOS_APP_SECRET") {
             return secret

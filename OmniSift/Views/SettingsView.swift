@@ -172,7 +172,7 @@ struct SettingsView: View {
             }
             .navigationTitle(strings.settingsTab)
             .sheet(isPresented: $showPaywall) {
-                ProPaywallView()
+                ProPaywallView(source: .settings)
             }
         }
     }

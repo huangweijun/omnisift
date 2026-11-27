@@ -27,7 +27,7 @@ They show up in a Claude answer, a Safari paragraph, a chat message, or a screen
 
 OmniSift is an iOS Share Sheet workflow for that moment: share the useful fragment, turn it into a structured knowledge card, and keep the card locally.
 
-No account required. No analytics tracking. Text you share is sent to cloud AI for processing only.
+No account required. No advertising or cross-app tracking. Privacy-minimized product events never include knowledge content. Text you share is sent to cloud AI for processing only.
 
 Download: https://apps.apple.com/us/app/omnisift/id6773056945?uo=4
 
@@ -43,7 +43,7 @@ Download: https://apps.apple.com/us/app/omnisift/id6773056945?uo=4
 2. AI 整理成标题、摘要、高亮、标签、实体和关系
 3. 生成的知识卡片保存在设备本地
 
-隐私边界也明确：无需账号、无分析追踪；主动分享的文本会发送到云端 AI 做处理，不声称完全本地 AI。
+隐私边界也明确：无需账号、不做广告或跨 App 追踪，最小化产品事件不包含知识内容；主动分享的文本会发送到云端 AI 做处理，不声称完全本地 AI。
 
 现在已上架 App Store，欢迎试用和拍砖：
 https://apps.apple.com/us/app/omnisift/id6773056945?uo=4
@@ -97,7 +97,7 @@ That is useful when you already know what you want to write. It is less useful w
 
 OmniSift is built around that earlier moment. On iOS, you share text, links, articles, or screenshots from another app. OmniSift uses cloud AI to turn the snippet into a structured knowledge card: title, summary, highlights, tags, named entities, and relations.
 
-The boundary matters: no account required, no analytics tracking, cards stored locally on device, and shared text sent to cloud AI for processing only.
+The boundary matters: no account required, no advertising or cross-app tracking, cards stored locally, privacy-minimized events without knowledge content, and shared text sent to cloud AI for processing only.
 
 Download: https://apps.apple.com/us/app/omnisift/id6773056945?uo=4
 
@@ -109,7 +109,7 @@ Turn scattered iOS snippets into structured AI knowledge cards.
 
 ### Product Hunt description
 
-OmniSift is an iOS knowledge capture app for people who find useful ideas across ChatGPT, Claude, Safari, Notes, chats, links, and screenshots. Share a fragment from another app, and OmniSift turns it into a structured card with a title, summary, highlights, tags, entities, and relations. Cards are stored locally, no account is required, and there is no analytics tracking.
+OmniSift is an iOS knowledge capture app for people who find useful ideas across AI assistants, Safari, Notes, chats, links, and screenshots. Share fragments during the week, and OmniSift turns them into structured cards plus a review of emerging judgments, knowledge gaps, and next actions. Cards are stored locally, no account is required, and there is no advertising or cross-app tracking.
 
 ### Show HN title
 
@@ -123,7 +123,7 @@ It is an iOS Share Sheet workflow: share text, links, articles, or screenshots, 
 
 The product boundary is intentionally narrow. It is not a long-form note editor. It is for capture before organizing.
 
-Privacy boundary: no account, no analytics tracking, cards stored locally on device. Shared text is sent to cloud AI for processing only.
+Privacy boundary: no account, no advertising or cross-app tracking, cards stored locally, and product events without knowledge content. Shared text is sent to cloud AI for processing only.
 
 Website: https://omnisift.app/
 App Store: https://apps.apple.com/us/app/omnisift/id6773056945?uo=4

@@ -10,6 +10,7 @@ struct ProPaywallView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(SubscriptionService.self) private var subscriptionService
+    let source: GrowthEventSource
     @AppStorage(UserDefaultsKeys.outputLanguagePreference, store: UserDefaults(suiteName: appGroupID))
     private var outputLanguageRawValue = OutputLanguagePreference.automatic.rawValue
 
@@ -25,6 +26,10 @@ struct ProPaywallView: View {
 
     private var strings: AppStrings {
         AppStrings(rawPreferenceValue: outputLanguageRawValue)
+    }
+
+    init(source: GrowthEventSource = .settings) {
+        self.source = source
     }
 
     var body: some View {
@@ -47,6 +52,7 @@ struct ProPaywallView: View {
             bottomActionBar
         }
         .task {
+            GrowthAnalytics.shared.track(.paywallViewed, source: source)
             await loadPackagesIfNeeded()
         }
     }
@@ -253,6 +259,7 @@ struct ProPaywallView: View {
         isRestoring = false
 
         if restored {
+            GrowthAnalytics.shared.track(.purchaseRestored, source: .purchaseFlow)
             dismiss()
         } else {
             errorMessage = strings.restoreFailed
@@ -292,7 +299,8 @@ struct ProPaywallView: View {
                loadedPackages.contains(where: { $0.identifier == selectedPackageIdentifier }) {
                 return
             }
-            selectedPackageIdentifier = loadedPackages.first?.identifier
+            selectedPackageIdentifier = loadedPackages.first(where: { $0.packageType == .annual })?.identifier
+                ?? loadedPackages.first?.identifier
         } catch {
             packages = []
             selectedPackageIdentifier = nil
@@ -318,6 +326,9 @@ struct ProPaywallView: View {
         defer { isPurchasing = false }
 
         do {
+            let eligibility = await Purchases.shared.checkTrialOrIntroDiscountEligibility(
+                productIdentifiers: [package.storeProduct.productIdentifier]
+            )[package.storeProduct.productIdentifier]?.status
             let result = try await Purchases.shared.purchase(package: package)
             guard !result.userCancelled else { return }
 
@@ -325,6 +336,11 @@ struct ProPaywallView: View {
             await subscriptionService.checkStatus()
 
             if isActive || subscriptionService.isPremium {
+                if eligibility == .eligible, package.storeProduct.introductoryDiscount != nil {
+                    GrowthAnalytics.shared.track(.trialStarted, source: .purchaseFlow)
+                } else {
+                    GrowthAnalytics.shared.track(.purchaseSucceeded, source: .purchaseFlow)
+                }
                 dismiss()
             } else {
                 errorMessage = strings.purchaseCompletedWithoutPro
@@ -491,10 +507,10 @@ private struct ProBenefitPanel: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            PaywallFeatureRow(icon: "doc.text.magnifyingglass", text: strings.proWeeklyReview)
+            PaywallFeatureRow(icon: "square.stack.3d.up.fill", text: strings.proStarMapOrganization)
             PaywallFeatureRow(icon: "calendar.badge.clock", text: strings.proDailyAIProcessing)
-            PaywallFeatureRow(icon: "sparkles.rectangle.stack", text: strings.premiumCardTemplates)
-            PaywallFeatureRow(icon: "square.and.arrow.up", text: strings.exportWithoutWatermark)
-            PaywallFeatureRow(icon: "bolt.fill", text: strings.priorityProcessing)
+            PaywallFeatureRow(icon: "clock.arrow.circlepath", text: strings.proReviewHistory)
         }
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))

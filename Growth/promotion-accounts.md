@@ -37,10 +37,10 @@ This file tracks promotion accounts and publishing readiness. Do not store passw
 
 | Platform | URL | Proposed Handle / Name | Status | Purpose | First Post |
 | --- | --- | --- | --- | --- | --- |
-| X | https://x.com/ | `@omnisift` or `@omnisiftapp` | Not registered | AI/productivity audience, indie launch updates | Day 1 X draft |
+| X | https://x.com/ | Personal/founder account first; later `@omnisift` or `@omnisiftapp` | Warm-up mode | Daily topic discovery and useful personal replies before brand posting | No auto-replies; avoid links unless asked |
 | Threads | https://www.threads.net/ | `@omnisift` or `@omnisiftapp` | Not registered | Republish short launch posts | Day 1 X draft adapted |
 | LinkedIn Page | https://www.linkedin.com/company/setup/new/ | OmniSift | Not registered | Work-focused positioning and credibility | Day 4 LinkedIn draft |
-| Reddit | https://www.reddit.com/ | `u/InterestingEye6675` | Logged in in browser; profile target `u_InterestingEye6675` | Autopost to owner profile first; community posts disabled by policy | Use official Make Reddit connection only |
+| Reddit | https://www.reddit.com/ | `u/InterestingEye6675`; planned `r/OmniSiftApp` | Account/community likely under Reddit safety review; `r/OmniSiftApp` unavailable; ModSupport message blocked | Daily topic discovery and useful personal replies only; no auto-commenting | Use official Reddit API/search and manual rule review |
 | Hacker News | https://news.ycombinator.com/ | `omnisift` or founder account | Not registered | Show HN launch | Day 5 Show HN draft |
 | Indie Hackers | https://www.indiehackers.com/ | OmniSift / founder | Not registered | Build-in-public launch note | Day 1/Day 5 mix |
 
@@ -84,7 +84,7 @@ For each platform:
 ## First Publishing Order
 
 1. Google Search Console and Bing Webmaster Tools sitemap submission.
-2. X or Threads soft launch.
+2. Native X or Threads soft launch; do not use Buffer for X.
 3. 即刻 or V2EX feedback post.
 4. LinkedIn work-focused post.
 5. Product Hunt draft page.

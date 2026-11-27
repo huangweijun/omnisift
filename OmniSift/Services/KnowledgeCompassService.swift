@@ -6,62 +6,84 @@ import SwiftData
 final class KnowledgeCompassService {
     var report: CloudAIService.KnowledgeCompassResult?
     var generatedAt: Date?
+    var reviews: [WeeklyKnowledgeReview] = []
     var isGenerating = false
     var lastRunError: String?
+    var lastDenialReason: WeeklyReviewPolicy.DenialReason?
 
     private let cloudService = CloudAIService()
-    private let automaticRefreshInterval: TimeInterval = 7 * 24 * 60 * 60
-    private let minimumCardsForReport = 4
-    private let newCardsRefreshThreshold = 10
+    private let policy = WeeklyReviewPolicy()
     private let maxCardsPerReport = 24
     private let reportWindowDays = 30
+    private var modelContext: ModelContext?
 
-    func configure() {
-        loadCachedReport()
+    func configure(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        loadReviews()
+        importLegacyReviewIfNeeded()
+        refreshCurrentReport()
     }
 
-    func generateIfNeeded(cards: [InsightCard]) async {
-        clearCachedReportIfLanguageChanged()
-        guard shouldGenerateAutomatically(cards: cards) else { return }
-        await generateNow(cards: cards)
+    func generateIfNeeded(cards: [InsightCard], isPremium: Bool) async {
+        guard reviews.isEmpty else { return }
+        await generateNow(cards: cards, isPremium: isPremium)
     }
 
-    func generateNow(cards: [InsightCard]) async {
-        clearCachedReportIfLanguageChanged()
+    func generateNow(
+        cards: [InsightCard],
+        isPremium: Bool
+    ) async {
         guard !isGenerating else { return }
         let processedCards = eligibleCards(from: cards)
-        guard processedCards.count >= minimumCardsForReport else {
+        let currentWeekReviews = reviewsInCurrentWeek()
+        let decision = policy.decision(
+            processedCardCount: processedCards.count,
+            totalReviewCount: reviews.count,
+            currentWeekReviewCount: currentWeekReviews.count,
+            latestCurrentWeekCardCount: currentWeekReviews.first?.sourceCardCount,
+            isPremium: isPremium
+        )
+
+        guard case .allowed(let reason) = decision else {
+            if case .denied(let denial) = decision {
+                lastDenialReason = denial
+            }
             lastRunError = nil
             return
         }
 
         isGenerating = true
         lastRunError = nil
+        lastDenialReason = nil
         defer { isGenerating = false }
 
         do {
-            let input = makeInput(from: processedCards)
-            let result = try await cloudService.generateKnowledgeCompass(input)
-            report = result
-            generatedAt = Date()
-            persist(result, processedCount: processedCards.count)
+            let result = try await cloudService.generateKnowledgeCompass(makeInput(from: processedCards))
+            try persist(result, processedCards: processedCards, reason: reason)
+            GrowthAnalytics.shared.track(
+                reviews.count == 1 ? .firstReviewGenerated : .weeklyReviewGenerated,
+                counts: ["source_card_count": processedCards.count]
+            )
         } catch {
             lastRunError = error.localizedDescription
         }
     }
 
-    private func shouldGenerateAutomatically(cards: [InsightCard]) -> Bool {
-        guard !isGenerating else { return false }
-        let processedCount = eligibleCards(from: cards).count
-        guard processedCount >= minimumCardsForReport else { return false }
-        guard report == nil || generatedAt == nil else {
-            let defaults = UserDefaults(suiteName: appGroupID)
-            let lastCount = defaults?.integer(forKey: UserDefaultsKeys.lastKnowledgeCompassProcessedCount) ?? 0
-            let hasEnoughNewCards = processedCount - lastCount >= newCardsRefreshThreshold
-            let isStale = generatedAt.map { Date().timeIntervalSince($0) >= automaticRefreshInterval } ?? true
-            return hasEnoughNewCards || isStale
-        }
-        return true
+    func markCurrentReviewViewed() {
+        guard report != nil else { return }
+        GrowthAnalytics.shared.track(.firstReviewViewed, onceKey: "first_review_viewed")
+    }
+
+    func generationDecision(cards: [InsightCard], isPremium: Bool) -> WeeklyReviewPolicy.Decision {
+        let processedCards = eligibleCards(from: cards)
+        let currentWeekReviews = reviewsInCurrentWeek()
+        return policy.decision(
+            processedCardCount: processedCards.count,
+            totalReviewCount: reviews.count,
+            currentWeekReviewCount: currentWeekReviews.count,
+            latestCurrentWeekCardCount: currentWeekReviews.first?.sourceCardCount,
+            isPremium: isPremium
+        )
     }
 
     private func eligibleCards(from cards: [InsightCard]) -> [InsightCard] {
@@ -69,6 +91,11 @@ final class KnowledgeCompassService {
         return cards
             .filter { $0.status == .processed && $0.createdAt >= cutoff }
             .sorted { $0.createdAt > $1.createdAt }
+    }
+
+    private func reviewsInCurrentWeek(now: Date = Date()) -> [WeeklyKnowledgeReview] {
+        let interval = policy.weekInterval(containing: now)
+        return reviews.filter { interval.contains($0.generatedAt) }
     }
 
     private func makeInput(from cards: [InsightCard]) -> CloudAIService.KnowledgeCompassInput {
@@ -92,37 +119,94 @@ final class KnowledgeCompassService {
         )
     }
 
-    private func persist(_ report: CloudAIService.KnowledgeCompassResult, processedCount: Int) {
-        let defaults = UserDefaults(suiteName: appGroupID)
-        let encoder = JSONEncoder()
-        if let data = try? encoder.encode(report) {
-            defaults?.set(data, forKey: UserDefaultsKeys.cachedKnowledgeCompassReport)
-        }
-        defaults?.set(generatedAt, forKey: UserDefaultsKeys.lastKnowledgeCompassAt)
-        defaults?.set(processedCount, forKey: UserDefaultsKeys.lastKnowledgeCompassProcessedCount)
-        defaults?.set(OutputLanguagePreference.stored.resolvedLanguage.cacheKey, forKey: UserDefaultsKeys.lastKnowledgeCompassLanguage)
+    private func persist(
+        _ result: CloudAIService.KnowledgeCompassResult,
+        processedCards: [InsightCard],
+        reason: WeeklyReviewPolicy.GenerationReason
+    ) throws {
+        guard let modelContext else { return }
+        let interval = policy.weekInterval(containing: Date())
+        let review = WeeklyKnowledgeReview(
+            weekStart: interval.start,
+            weekEnd: interval.end,
+            sourceCardCount: processedCards.count,
+            refreshIndex: reason == .proRefresh ? 1 : 0,
+            headline: result.headline,
+            focusSummary: result.focusSummary,
+            emergingJudgments: result.emergingJudgments,
+            knowledgeGaps: result.knowledgeGaps,
+            explorationDirections: result.explorationDirections,
+            recommendedSearches: result.recommendedSearches,
+            confidence: result.confidence,
+            languageKey: OutputLanguagePreference.stored.resolvedLanguage.cacheKey
+        )
+        modelContext.insert(review)
+        try modelContext.save()
+        loadReviews()
+        pruneHistoryIfNeeded()
+        refreshCurrentReport()
+        clearLegacyCache()
     }
 
-    private func loadCachedReport() {
-        let defaults = UserDefaults(suiteName: appGroupID)
-        guard defaults?.string(forKey: UserDefaultsKeys.lastKnowledgeCompassLanguage) == OutputLanguagePreference.stored.resolvedLanguage.cacheKey else {
+    private func loadReviews() {
+        guard let modelContext else { return }
+        let descriptor = FetchDescriptor<WeeklyKnowledgeReview>(
+            sortBy: [SortDescriptor(\WeeklyKnowledgeReview.generatedAt, order: .reverse)]
+        )
+        reviews = (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    private func pruneHistoryIfNeeded() {
+        guard let modelContext else { return }
+        let retained = policy.retainedWeekStarts(from: reviews.map(\.weekStart))
+        for review in reviews where !retained.contains(review.weekStart) {
+            modelContext.delete(review)
+        }
+        try? modelContext.save()
+        loadReviews()
+    }
+
+    private func refreshCurrentReport() {
+        guard let current = reviews.first else {
+            report = nil
+            generatedAt = nil
             return
         }
-        generatedAt = defaults?.object(forKey: UserDefaultsKeys.lastKnowledgeCompassAt) as? Date
+        report = current.result
+        generatedAt = current.generatedAt
+    }
+
+    private func importLegacyReviewIfNeeded() {
+        guard reviews.isEmpty, let modelContext else { return }
+        let defaults = UserDefaults(suiteName: appGroupID)
         guard let data = defaults?.data(forKey: UserDefaultsKeys.cachedKnowledgeCompassReport),
               let cached = try? JSONDecoder().decode(CloudAIService.KnowledgeCompassResult.self, from: data) else {
             return
         }
-        report = cached
+        let date = defaults?.object(forKey: UserDefaultsKeys.lastKnowledgeCompassAt) as? Date ?? Date()
+        let interval = policy.weekInterval(containing: date)
+        let review = WeeklyKnowledgeReview(
+            weekStart: interval.start,
+            weekEnd: interval.end,
+            generatedAt: date,
+            sourceCardCount: defaults?.integer(forKey: UserDefaultsKeys.lastKnowledgeCompassProcessedCount) ?? 0,
+            headline: cached.headline,
+            focusSummary: cached.focusSummary,
+            emergingJudgments: cached.emergingJudgments,
+            knowledgeGaps: cached.knowledgeGaps,
+            explorationDirections: cached.explorationDirections,
+            recommendedSearches: cached.recommendedSearches,
+            confidence: cached.confidence,
+            languageKey: defaults?.string(forKey: UserDefaultsKeys.lastKnowledgeCompassLanguage) ?? "unknown"
+        )
+        modelContext.insert(review)
+        try? modelContext.save()
+        loadReviews()
+        clearLegacyCache()
     }
 
-    private func clearCachedReportIfLanguageChanged() {
+    private func clearLegacyCache() {
         let defaults = UserDefaults(suiteName: appGroupID)
-        let currentLanguage = OutputLanguagePreference.stored.resolvedLanguage.cacheKey
-        let cachedLanguage = defaults?.string(forKey: UserDefaultsKeys.lastKnowledgeCompassLanguage)
-        guard cachedLanguage != nil, cachedLanguage != currentLanguage else { return }
-        report = nil
-        generatedAt = nil
         defaults?.removeObject(forKey: UserDefaultsKeys.cachedKnowledgeCompassReport)
         defaults?.removeObject(forKey: UserDefaultsKeys.lastKnowledgeCompassAt)
         defaults?.removeObject(forKey: UserDefaultsKeys.lastKnowledgeCompassProcessedCount)
@@ -130,12 +214,17 @@ final class KnowledgeCompassService {
     }
 }
 
-private extension OutputLanguage {
-    var cacheKey: String {
-        switch self {
-        case .english: "english"
-        case .simplifiedChinese: "simplifiedChinese"
-        }
+extension WeeklyKnowledgeReview {
+    var result: CloudAIService.KnowledgeCompassResult {
+        CloudAIService.KnowledgeCompassResult(
+            headline: headline,
+            focusSummary: focusSummary,
+            emergingJudgments: emergingJudgments,
+            knowledgeGaps: knowledgeGaps,
+            explorationDirections: explorationDirections,
+            recommendedSearches: recommendedSearches,
+            confidence: confidence
+        )
     }
 }
 

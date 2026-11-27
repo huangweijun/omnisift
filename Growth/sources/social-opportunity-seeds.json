@@ -1,0 +1,95 @@
+{
+  "version": "2026-06-04",
+  "product": "OmniSift",
+  "positioning": "iOS Share Sheet app that turns useful snippets from AI answers, web pages, chats, links, and screenshots into structured knowledge cards.",
+  "audiences": [
+    "iPhone users who save useful ChatGPT or Claude answers",
+    "students and researchers collecting fragments before organizing notes",
+    "PKM users who need faster mobile capture",
+    "builders comparing lightweight capture tools with full note apps"
+  ],
+  "intentKeywords": [
+    "save",
+    "capture",
+    "clip",
+    "snippet",
+    "share sheet",
+    "iPhone",
+    "iOS",
+    "ChatGPT",
+    "Claude",
+    "AI answers",
+    "research",
+    "knowledge management",
+    "PKM",
+    "notes",
+    "web clipper",
+    "screenshots"
+  ],
+  "x": {
+    "searchQueries": [
+      "\"how do you save\" \"ChatGPT\"",
+      "\"I keep losing\" \"ChatGPT\"",
+      "\"AI answers\" \"where do you save\"",
+      "\"iPhone\" \"share sheet\" \"notes\"",
+      "\"web clipper\" \"iOS\" \"recommend\"",
+      "\"Obsidian\" \"mobile capture\"",
+      "\"Notion\" \"web clipper\" \"iPhone\"",
+      "\"read later\" \"AI\" \"notes\"",
+      "\"PKM\" \"mobile capture\"",
+      "\"Claude\" \"save answers\""
+    ],
+    "commentTemplates": [
+      "I would separate capture from organization here. On iPhone, the smoother flow is: share the useful fragment first, then decide later whether it belongs in a full note.",
+      "For AI answers specifically, I find it helps to save only the reusable part, not the whole thread. Otherwise the note archive becomes noisy fast.",
+      "If the workflow starts on iPhone, I would optimize for Share Sheet speed before editor depth. The best tool is the one you can use before the idea disappears."
+    ]
+  },
+  "reddit": {
+    "seedSubreddits": [
+      "iosapps",
+      "iphone",
+      "productivity",
+      "getdisciplined",
+      "PKMS",
+      "ObsidianMD",
+      "Notion",
+      "ChatGPT",
+      "ClaudeAI",
+      "SideProject",
+      "SaaS"
+    ],
+    "searchQueries": [
+      "\"how do you save\" ChatGPT answers",
+      "\"save ChatGPT\" \"iPhone\"",
+      "\"AI answers\" \"notes\"",
+      "\"mobile capture\" \"PKM\"",
+      "\"Obsidian\" \"mobile capture\"",
+      "\"Notion\" \"web clipper\" \"iPhone\"",
+      "\"share sheet\" \"notes\" \"iOS\"",
+      "\"read later\" \"AI\" \"notes\"",
+      "\"Claude\" \"save answers\"",
+      "\"knowledge management\" \"iPhone\""
+    ],
+    "commentTemplates": [
+      "I would separate this into two steps: capture the useful fragment first, then organize it later.\n\nOn iPhone, the lowest-friction version is usually Share Sheet -> structured card/note -> review when you have time.\n\nThat keeps you from turning every useful AI answer or article paragraph into a full manual note-taking session.",
+      "For this workflow I would avoid starting with a blank note. The useful part usually appears in another app first, so the capture layer matters more than the editor at the beginning.",
+      "If you are collecting AI answers or research snippets on mobile, I would judge tools by capture speed, exportability, and how much cleanup they require later."
+    ]
+  },
+  "softMentionTemplates": [
+    "Bias note: I am building OmniSift, so take this as a product-builder suggestion rather than a neutral ranking.",
+    "If your workflow is mostly on iPhone, the pattern that helped me is capture first, organize later.",
+    "For this exact problem, I would avoid starting with a blank note and instead capture the useful fragment at the Share Sheet layer."
+  ],
+  "commentRules": [
+    "Do not comment automatically.",
+    "Use the founder/personal account voice first; do not sound like a brand account.",
+    "Read platform/community rules and thread context before posting.",
+    "Do not link unless the original post explicitly asks for app/tool recommendations or the platform/community rules allow it.",
+    "Lead with a useful workflow suggestion; mention OmniSift only when it is directly relevant.",
+    "Disclose builder affiliation whenever OmniSift is mentioned.",
+    "Skip posts where the user asks for no promotion, where the thread is emotional/support-focused, or where comments are locked/archived.",
+    "Limit replies during account warm-up; quality and fit beat volume."
+  ]
+}

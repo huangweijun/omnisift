@@ -23,6 +23,7 @@ const policy = fs.existsSync(policyPath)
   : {};
 const approvalPolicy = policy.approvalPolicy || {};
 const redditPolicy = approvalPolicy.reddit || {};
+const approvedCommunitySubreddits = new Set(redditPolicy.approvedCommunitySubreddits || []);
 const approvedChannels = new Set(approvalPolicy.autoPublishChannels || []);
 const blockedClaimPatterns = [
   /unlimited/i,
@@ -43,7 +44,7 @@ function listReviewFindings(post) {
   const findings = [];
   const text = post.text || "";
 
-  if (approvedChannels.size && !approvedChannels.has(post.channel)) {
+  if (publishMode === "webhook" && !approvedChannels.has(post.channel)) {
     findings.push(`channel ${post.channel} is not enabled for auto-publishing`);
   }
 
@@ -70,11 +71,18 @@ function listReviewFindings(post) {
         findings.push(`Reddit profile target ${subreddit} does not match policy target ${expectedProfileSubreddit}`);
       }
     } else if (mode === "community") {
-      if (redditPolicy.allowCommunityPosting !== true && process.env.PROMOTION_ALLOW_LIVE_REDDIT !== "true") {
+      if (
+        publishMode === "webhook" &&
+        redditPolicy.allowCommunityPosting !== true &&
+        process.env.PROMOTION_ALLOW_LIVE_REDDIT !== "true"
+      ) {
         findings.push("Reddit community posting is disabled by policy");
       }
       if (!subreddit || /^u_[A-Za-z0-9_-]+$/.test(subreddit)) {
         findings.push("Reddit community post must target a non-profile subreddit");
+      }
+      if (approvedCommunitySubreddits.size && !approvedCommunitySubreddits.has(subreddit)) {
+        findings.push(`Reddit community target ${subreddit} is not policy-approved`);
       }
     } else if (mode !== "draft") {
       findings.push(`Unsupported Reddit mode: ${mode}`);

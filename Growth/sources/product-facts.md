@@ -53,7 +53,8 @@ Chinese positioning:
 ## Privacy Boundary
 
 - No account is required.
-- No analytics services, advertising frameworks, or behavioral tracking are used.
+- A self-hosted, privacy-minimized funnel records only allowlisted product events and numeric counts. It never includes card content, titles, URLs, tags, search terms, clipboard content, accounts, IDFA, or advertising identifiers.
+- Raw product events are aggregated and deleted after 90 days. Events are not used for advertising or cross-app tracking.
 - Processed knowledge cards are stored locally on device.
 - Text explicitly shared to OmniSift is sent to cloud AI for processing only.
 - Clipboard-assisted collection asks for user confirmation before saving detected content.
@@ -65,7 +66,9 @@ Chinese positioning:
 ## Pricing
 
 - Free: 5 AI processing uses per day.
-- OmniSift Pro: designed for 50 AI processing uses per day.
+- The first complete weekly knowledge review is free after 4 processed cards.
+- OmniSift Pro: 50 AI processing uses per day, weekly knowledge reviews, AI star-map organization, and up to 12 weeks of local review history.
+- Monthly and annual products should offer a 7-day introductory trial when configured in App Store Connect.
 - Planned first-release Pro price: ¥12/month or ¥68/year when available through App Store subscriptions.
 
 Do not publish lifetime, unlimited, or unconfirmed subscription availability claims.

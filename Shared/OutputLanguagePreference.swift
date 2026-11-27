@@ -46,6 +46,13 @@ enum OutputLanguage {
         }
     }
 
+    var cacheKey: String {
+        switch self {
+        case .english: "english"
+        case .simplifiedChinese: "simplifiedChinese"
+        }
+    }
+
     var inaccessibleLinkTitle: String {
         switch self {
         case .simplifiedChinese: "无法读取分享链接内容"

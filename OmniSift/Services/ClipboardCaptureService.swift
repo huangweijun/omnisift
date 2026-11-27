@@ -72,6 +72,7 @@ final class ClipboardCaptureService {
 
     func collectCurrentCandidate() async {
         guard let candidate else { return }
+        GrowthAnalytics.shared.track(.captureStarted, source: .clipboard)
         switch candidate.kind {
         case .xiaohongshuURL:
             await collectXiaohongshuURL(candidate)
@@ -160,6 +161,7 @@ final class ClipboardCaptureService {
             try modelContext.save()
             savedCandidateIDs.insert(candidate.id)
             self.candidate = nil
+            GrowthAnalytics.shared.track(.captureSucceeded, source: .clipboard)
         } catch {
             modelContext.delete(card)
             errorMessage = strings.clipboardSaveFailed
@@ -205,6 +207,7 @@ final class ClipboardCaptureService {
             try modelContext.save()
             savedCandidateIDs.insert(candidate.id)
             self.candidate = nil
+            GrowthAnalytics.shared.track(.captureSucceeded, source: .clipboard)
         } catch {
             errorMessage = strings.clipboardSaveFailed
         }

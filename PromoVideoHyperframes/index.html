@@ -1,0 +1,1152 @@
+<!doctype html>
+<html
+  lang="zh"
+  data-resolution="portrait"
+  data-composition-variables='[
+    {"id":"language","type":"string","label":"Language","default":"zh"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>OmniSift Segmented Promo</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #070908;
+        color: #f8fafc;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .composition {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          linear-gradient(135deg, #060807 0%, #111814 33%, #17131c 66%, #070908 100%),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 72px),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 72px);
+      }
+
+      .composition::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(34, 197, 94, 0.18), transparent 32%, rgba(245, 158, 11, 0.13) 68%, transparent),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 22%, rgba(0, 0, 0, 0.28));
+        opacity: 0.82;
+      }
+
+      .clip {
+        position: absolute;
+      }
+
+      .brand-bar {
+        left: 48px;
+        top: 52px;
+        right: 48px;
+        height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 70;
+      }
+
+      .brand-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand-left img,
+      .outro-icon,
+      .intro-icon {
+        display: block;
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+      }
+
+      .brand-name {
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 920;
+        letter-spacing: 0;
+      }
+
+      .brand-sub {
+        margin-top: 6px;
+        color: rgba(226, 232, 240, 0.7);
+        font-size: 17px;
+        line-height: 1;
+        font-weight: 720;
+      }
+
+      .brand-tag {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 13px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        background: rgba(7, 10, 12, 0.62);
+        color: rgba(226, 232, 240, 0.78);
+        font-size: 17px;
+        font-weight: 760;
+      }
+
+      .brand-tag i {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #34d399;
+        box-shadow: 0 0 22px rgba(52, 211, 153, 0.75);
+      }
+
+      .intro {
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 0 82px;
+        background:
+          linear-gradient(180deg, rgba(7, 9, 8, 0.24), rgba(7, 9, 8, 0.86)),
+          linear-gradient(135deg, rgba(20, 184, 166, 0.24), transparent 42%, rgba(245, 158, 11, 0.18));
+      }
+
+      .intro-card {
+        width: 100%;
+      }
+
+      .intro-icon {
+        width: 146px;
+        height: 146px;
+        margin: 0 auto;
+        border-radius: 38px;
+      }
+
+      .intro-title {
+        margin-top: 34px;
+        color: #ffffff;
+        font-size: 92px;
+        font-weight: 950;
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      .intro-subtitle {
+        margin: 28px auto 0;
+        max-width: 780px;
+        color: rgba(226, 232, 240, 0.84);
+        font-size: 34px;
+        line-height: 1.25;
+        font-weight: 760;
+      }
+
+      .intro-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 46px;
+      }
+
+      .intro-flow span {
+        padding: 14px 18px;
+        border-radius: 999px;
+        color: #ecfeff;
+        background: rgba(15, 118, 110, 0.28);
+        border: 1px solid rgba(94, 234, 212, 0.22);
+        font-size: 22px;
+        font-weight: 840;
+      }
+
+      .layout {
+        position: absolute;
+        left: 48px;
+        top: 190px;
+        right: 48px;
+        height: 1288px;
+        display: grid;
+        grid-template-columns: 532px 1fr;
+        gap: 34px;
+        z-index: 25;
+      }
+
+      .phone-stage {
+        position: relative;
+        width: 532px;
+        height: 1188px;
+        margin-top: 18px;
+        transform-origin: center center;
+      }
+
+      .phone-shadow {
+        position: absolute;
+        left: 34px;
+        right: 34px;
+        bottom: -28px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.4);
+        filter: blur(28px);
+      }
+
+      .phone-shell {
+        position: absolute;
+        inset: 0;
+        padding: 14px;
+        border-radius: 68px;
+        background: linear-gradient(150deg, #e7edf4 0%, #303a44 12%, #080b0f 48%, #1c2530 100%);
+        box-shadow:
+          0 48px 120px rgba(0, 0, 0, 0.48),
+          0 0 0 1px rgba(255, 255, 255, 0.16);
+      }
+
+      .phone-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 54px;
+        background: #030506;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      }
+
+      .demo-clip {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transform-origin: center center;
+        background: #030506;
+      }
+
+      .notch {
+        position: absolute;
+        left: 50%;
+        top: 21px;
+        width: 148px;
+        height: 34px;
+        transform: translateX(-50%);
+        border-radius: 999px;
+        background: #020304;
+        z-index: 44;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+
+      .screen-shade {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 35;
+        background:
+          linear-gradient(110deg, rgba(255, 255, 255, 0.16), transparent 24%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.12), transparent 36%, rgba(0, 0, 0, 0.1));
+        opacity: 0.28;
+      }
+
+      .focus-box {
+        position: absolute;
+        left: 44px;
+        top: 270px;
+        width: 396px;
+        height: 330px;
+        border-radius: 28px;
+        border: 3px solid #5eead4;
+        z-index: 42;
+        opacity: 0;
+        pointer-events: none;
+        box-shadow:
+          0 0 0 999px rgba(0, 0, 0, 0.16),
+          0 0 34px rgba(94, 234, 212, 0.44);
+      }
+
+      .focus-dot {
+        position: absolute;
+        left: 220px;
+        top: 520px;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        z-index: 45;
+        opacity: 0;
+        pointer-events: none;
+        background: #ffffff;
+        box-shadow:
+          0 0 0 12px rgba(94, 234, 212, 0.24),
+          0 0 30px rgba(94, 234, 212, 0.8);
+      }
+
+      .chapter-panel {
+        top: 208px;
+        right: 48px;
+        width: 430px;
+        height: 1188px;
+        z-index: 30;
+      }
+
+      .chapter-shell {
+        position: absolute;
+        inset: 0;
+        padding: 28px 28px 30px;
+        border-radius: 30px;
+        background: rgba(11, 14, 14, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 36px 110px rgba(0, 0, 0, 0.36);
+      }
+
+      .chapter-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .chapter-count {
+        color: #c7d2fe;
+        font-size: 22px;
+        line-height: 1;
+        font-weight: 900;
+      }
+
+      .chapter-type {
+        padding: 10px 13px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.22);
+        color: #fcd34d;
+        font-size: 15px;
+        font-weight: 850;
+      }
+
+      .progress-track {
+        position: relative;
+        width: 100%;
+        height: 8px;
+        margin-top: 25px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.11);
+      }
+
+      .progress-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #34d399, #38bdf8, #f59e0b);
+      }
+
+      .chapter-content {
+        margin-top: 46px;
+      }
+
+      .chapter-kicker {
+        color: #5eead4;
+        font-size: 22px;
+        line-height: 1;
+        font-weight: 920;
+      }
+
+      .chapter-title {
+        margin-top: 18px;
+        color: #ffffff;
+        font-size: 47px;
+        line-height: 1.05;
+        font-weight: 950;
+        letter-spacing: 0;
+      }
+
+      .chapter-body {
+        margin-top: 20px;
+        color: rgba(226, 232, 240, 0.78);
+        font-size: 24px;
+        line-height: 1.32;
+        font-weight: 650;
+      }
+
+      .bullet-list {
+        display: grid;
+        gap: 15px;
+        margin: 34px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .bullet-list li {
+        position: relative;
+        padding-left: 30px;
+        color: rgba(248, 250, 252, 0.88);
+        font-size: 21px;
+        line-height: 1.25;
+        font-weight: 760;
+      }
+
+      .bullet-list li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: #34d399;
+        box-shadow: 0 0 18px rgba(52, 211, 153, 0.62);
+      }
+
+      .proof-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 36px;
+      }
+
+      .proof-row span {
+        padding: 10px 12px;
+        border-radius: 999px;
+        color: rgba(248, 250, 252, 0.9);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        font-size: 15px;
+        line-height: 1;
+        font-weight: 820;
+      }
+
+      .chapter-note {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        bottom: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(226, 232, 240, 0.64);
+        font-size: 17px;
+        line-height: 1.35;
+        font-weight: 660;
+      }
+
+      .chapter-rail {
+        left: 48px;
+        right: 48px;
+        bottom: 220px;
+        height: 118px;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 12px;
+        z-index: 40;
+      }
+
+      .rail-item {
+        position: relative;
+        overflow: hidden;
+        padding: 16px 12px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(226, 232, 240, 0.62);
+      }
+
+      .rail-item b {
+        display: block;
+        color: rgba(248, 250, 252, 0.82);
+        font-size: 18px;
+        line-height: 1;
+        font-weight: 920;
+      }
+
+      .rail-item span {
+        display: block;
+        margin-top: 10px;
+        font-size: 14px;
+        line-height: 1.12;
+        font-weight: 720;
+      }
+
+      .rail-item.active {
+        color: #ffffff;
+        background: rgba(20, 184, 166, 0.18);
+        border-color: rgba(94, 234, 212, 0.34);
+        box-shadow: 0 18px 50px rgba(20, 184, 166, 0.12);
+      }
+
+      .rail-item.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #34d399, #38bdf8, #f59e0b);
+      }
+
+      .watermark {
+        left: 54px;
+        bottom: 54px;
+        z-index: 45;
+        color: rgba(226, 232, 240, 0.46);
+        font-size: 18px;
+        font-weight: 720;
+      }
+
+      .cut-flash {
+        position: absolute;
+        left: 588px;
+        top: 226px;
+        width: 2px;
+        height: 1120px;
+        z-index: 48;
+        opacity: 0;
+        background: linear-gradient(180deg, transparent, rgba(94, 234, 212, 0.9), transparent);
+        box-shadow: 0 0 36px rgba(94, 234, 212, 0.56);
+      }
+
+      .outro {
+        inset: 0;
+        z-index: 95;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 76px;
+        background:
+          linear-gradient(180deg, rgba(7, 9, 8, 0.54), #070908 58%),
+          linear-gradient(135deg, rgba(52, 211, 153, 0.18), transparent 42%, rgba(245, 158, 11, 0.2));
+      }
+
+      .outro-icon {
+        width: 134px;
+        height: 134px;
+        margin: 0 auto;
+        border-radius: 36px;
+      }
+
+      .outro h2 {
+        margin: 36px 0 0;
+        color: #ffffff;
+        font-size: 76px;
+        line-height: 1.02;
+        font-weight: 950;
+        letter-spacing: 0;
+      }
+
+      .outro p {
+        margin: 24px auto 0;
+        max-width: 800px;
+        color: rgba(226, 232, 240, 0.76);
+        font-size: 28px;
+        line-height: 1.28;
+        font-weight: 680;
+      }
+
+      .store-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 48px;
+        min-width: 410px;
+        height: 76px;
+        padding: 0 34px;
+        border-radius: 24px;
+        color: #07100d;
+        background: #ffffff;
+        font-size: 25px;
+        font-weight: 930;
+      }
+
+      .privacy-strip {
+        position: absolute;
+        left: 70px;
+        right: 70px;
+        bottom: 68px;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .privacy-strip span {
+        padding: 11px 15px;
+        border-radius: 999px;
+        color: rgba(226, 232, 240, 0.72);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 18px;
+        line-height: 1;
+        font-weight: 780;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      class="composition"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="45"
+      data-width="1080"
+      data-height="1920"
+    >
+      <header id="brand-bar" class="clip brand-bar" data-start="2.6" data-duration="36.9" data-track-index="70">
+        <div class="brand-left">
+          <img src="assets/app-icon.png" alt="" />
+          <div>
+            <div class="brand-name">OmniSift</div>
+            <div class="brand-sub" data-copy="brandSub">知漏</div>
+          </div>
+        </div>
+        <div class="brand-tag"><i></i><span data-copy="headerTag">iOS AI 知识捕获</span></div>
+      </header>
+
+      <section id="intro" class="clip intro" data-start="0" data-duration="3" data-track-index="90">
+        <div class="intro-card">
+          <img class="intro-icon" src="assets/app-icon.png" alt="" />
+          <div class="intro-title">OmniSift</div>
+          <div class="intro-subtitle" data-copy="introSubtitle">捕获分散灵感，点亮你的知识星图。</div>
+          <div class="intro-flow">
+            <span data-copy="flowOne">捕获</span>
+            <span data-copy="flowTwo">结构化</span>
+            <span data-copy="flowThree">探索</span>
+          </div>
+        </div>
+      </section>
+
+      <main class="layout" aria-hidden="true">
+        <div id="phone-stage" class="phone-stage">
+          <div class="phone-shadow"></div>
+          <div class="phone-shell">
+            <div class="phone-screen">
+              <video
+                id="clip-capture"
+                class="clip demo-clip"
+                src="assets/omnisift-demo-zh.mp4"
+                muted
+                playsinline
+                preload="auto"
+                data-start="2.8"
+                data-duration="6"
+                data-track-index="21"
+                data-media-start="20"
+                data-volume="0"
+                data-layout-allow-overflow
+              ></video>
+              <video
+                id="clip-galaxy"
+                class="clip demo-clip"
+                src="assets/omnisift-demo-zh.mp4"
+                muted
+                playsinline
+                preload="auto"
+                data-start="8.8"
+                data-duration="6"
+                data-track-index="22"
+                data-media-start="0"
+                data-volume="0"
+                data-layout-allow-overflow
+              ></video>
+              <video
+                id="clip-compass"
+                class="clip demo-clip"
+                src="assets/omnisift-demo-zh.mp4"
+                muted
+                playsinline
+                preload="auto"
+                data-start="14.8"
+                data-duration="6.2"
+                data-track-index="23"
+                data-media-start="6.5"
+                data-volume="0"
+                data-layout-allow-overflow
+              ></video>
+              <video
+                id="clip-library"
+                class="clip demo-clip"
+                src="assets/omnisift-demo-zh.mp4"
+                muted
+                playsinline
+                preload="auto"
+                data-start="21"
+                data-duration="6.2"
+                data-track-index="24"
+                data-media-start="23.2"
+                data-volume="0"
+                data-layout-allow-overflow
+              ></video>
+              <video
+                id="clip-topics"
+                class="clip demo-clip"
+                src="assets/omnisift-demo-zh.mp4"
+                muted
+                playsinline
+                preload="auto"
+                data-start="27.2"
+                data-duration="6.3"
+                data-track-index="25"
+                data-media-start="35.2"
+                data-volume="0"
+                data-layout-allow-overflow
+              ></video>
+              <video
+                id="clip-privacy"
+                class="clip demo-clip"
+                src="assets/omnisift-demo-zh.mp4"
+                muted
+                playsinline
+                preload="auto"
+                data-start="33.5"
+                data-duration="6"
+                data-track-index="26"
+                data-media-start="42.7"
+                data-volume="0"
+                data-layout-allow-overflow
+              ></video>
+              <div class="focus-box" id="focus-box"></div>
+              <div class="focus-dot" id="focus-dot"></div>
+              <div class="notch"></div>
+              <div class="screen-shade"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside id="chapter-panel" class="clip chapter-panel" data-start="2.8" data-duration="36.7" data-track-index="55">
+        <div class="chapter-shell">
+          <div class="chapter-top">
+            <div class="chapter-count"><span id="chapter-index">01</span><span id="chapter-total">/06</span></div>
+            <div class="chapter-type" data-copy="chapterType">产品特点</div>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+          <div id="chapter-content" class="chapter-content">
+            <div id="chapter-kicker" class="chapter-kicker">跨 App 捕获</div>
+            <div id="chapter-title" class="chapter-title">先保存有用片段</div>
+            <div id="chapter-body" class="chapter-body">
+              从 AI 对话、网页、链接和截图里，把值得回看的部分收进知漏。
+            </div>
+            <ul id="chapter-bullets" class="bullet-list"></ul>
+            <div id="proof-row" class="proof-row"></div>
+          </div>
+          <div id="chapter-note" class="chapter-note">不是重新手写笔记，而是先把分散输入变成可检索、可连接的知识卡片。</div>
+        </div>
+      </aside>
+
+      <div id="chapter-rail" class="clip chapter-rail" data-start="2.8" data-duration="36.7" data-track-index="56">
+        <div class="rail-item"><b>01</b><span>捕获</span></div>
+        <div class="rail-item"><b>02</b><span>星图</span></div>
+        <div class="rail-item"><b>03</b><span>罗盘</span></div>
+        <div class="rail-item"><b>04</b><span>回看</span></div>
+        <div class="rail-item"><b>05</b><span>整理</span></div>
+        <div class="rail-item"><b>06</b><span>隐私</span></div>
+      </div>
+
+      <div id="cut-flash" class="cut-flash"></div>
+
+      <div id="watermark" class="clip watermark" data-start="2.8" data-duration="36.7" data-track-index="64">
+        omnisift.app
+      </div>
+
+      <section id="outro" class="clip outro" data-start="39.5" data-duration="5.5" data-track-index="95">
+        <div>
+          <img class="outro-icon" src="assets/app-icon.png" alt="" />
+          <h2 data-copy="outroTitle">捕获灵感，点亮地图</h2>
+          <p data-copy="outroBody">
+            知漏把分散片段变成结构化知识卡片，卡片本地保存，并用星图和罗盘提示下一步探索。
+          </p>
+          <div class="store-button" data-copy="cta">在 App Store 下载</div>
+        </div>
+        <div class="privacy-strip">
+          <span data-copy="proofAccount">无需账号</span>
+          <span data-copy="proofLocal">卡片本地保存</span>
+          <span data-copy="proofTracking">无分析追踪</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      const variables = window.__hyperframes?.getVariables?.() || { language: "zh" };
+      const lang = variables.language === "en" ? "en" : "zh";
+
+      const copy = {
+        zh: {
+          brandSub: "知漏",
+          headerTag: "iOS AI 知识捕获",
+          introSubtitle: "捕获分散灵感，点亮你的知识星图。",
+          flowOne: "捕获",
+          flowTwo: "结构化",
+          flowThree: "探索",
+          chapterType: "产品特点",
+          outroTitle: "捕获灵感，点亮地图",
+          outroBody: "知漏把分散片段变成结构化知识卡片，卡片本地保存，并用星图和罗盘提示下一步探索。",
+          cta: "在 App Store 下载",
+          proofAccount: "无需账号",
+          proofLocal: "卡片本地保存",
+          proofTracking: "无分析追踪",
+          rail: ["捕获", "星图", "罗盘", "回看", "整理", "隐私"],
+          chapters: [
+            {
+              index: "01",
+              kicker: "跨 App 捕获",
+              title: "先保存有用片段",
+              body: "从 ChatGPT、Claude、Safari、微信、小红书、X、备忘录或截图里，把值得回看的部分收进知漏。",
+              bullets: ["分享菜单或剪贴板确认后收集", "AI 生成标题、摘要、高亮和标签", "原文可读时保留 Markdown 版本"],
+              proof: ["Text", "Links", "Screenshots"],
+              note: "不是重新手写笔记，而是先把分散输入变成可检索、可连接的知识卡片。",
+              focus: "AI 自动生成结构化卡片",
+            },
+            {
+              index: "02",
+              kicker: "知识星图",
+              title: "卡片点亮个人星图",
+              body: "每张卡片都会沉淀为主题、实体和关系，让零散内容长成可以浏览的知识星图。",
+              bullets: ["主题成为星座", "实体和关系形成连接", "收集越多，地图越清楚"],
+              proof: ["Topics", "Entities", "Relations"],
+              note: "星图让用户第一眼看到自己已经积累了哪些方向，而不是只面对一串卡片列表。",
+              focus: "主题、实体和关系被可视化",
+            },
+            {
+              index: "03",
+              kicker: "知识罗盘",
+              title: "看见下一步路线",
+              body: "罗盘读取已亮区域、重复模式、暗区和下一条探索路线，让整理后的知识可以继续行动。",
+              bullets: ["Lit: 已点亮区域", "Pattern: 反复出现的模式", "Route: 下一步探索建议"],
+              proof: ["Lit", "Pattern", "Route"],
+              note: "它不只是展示结果，也帮助用户判断接下来应该补什么、看什么、连接什么。",
+              focus: "罗盘提示下一步探索",
+            },
+            {
+              index: "04",
+              kicker: "知识库回看",
+              title: "按主题、来源和搜索找回",
+              body: "摘要、原文、来源、标签、实体和相关洞察保存在同一张卡片里，稍后可以快速回看。",
+              bullets: ["Inbox 和 Library 分开管理", "搜索、主题和来源一起定位", "相关洞察留在上下文里"],
+              proof: ["Search", "Sources", "Related"],
+              note: "适合保存 AI 回答里的关键段落、网页里的有用片段，以及截图里的临时信息。",
+              focus: "摘要、来源和相关洞察在一起",
+            },
+            {
+              index: "05",
+              kicker: "主题整理",
+              title: "让增长后的地图保持清晰",
+              body: "知识库变大以后，AI 可以辅助合并、重命名和校正主题，让星图继续可导航。",
+              bullets: ["合并重复主题", "重命名模糊分类", "校正 AI 生成的主题结构"],
+              proof: ["Merge", "Rename", "Correct"],
+              note: "随着卡片增加，主题整理把杂乱增长重新压回清晰结构。",
+              focus: "AI 辅助整理主题结构",
+            },
+            {
+              index: "06",
+              kicker: "隐私边界",
+              title: "本地保存，清楚处理",
+              body: "无需账号、无分析追踪。卡片保存在设备本地，显式分享的文本才会送云端 AI 处理。",
+              bullets: ["无需账号或登录", "卡片本地存储", "剪贴板收集前先确认"],
+              proof: ["Local cards", "No account", "No tracking"],
+              note: "宣传口径保持清楚: 知漏不声称完全本地 AI，云端只处理用户明确交给它的内容。",
+              focus: "设置页展示处理边界",
+            },
+          ],
+        },
+        en: {
+          brandSub: "AI knowledge capture",
+          headerTag: "iOS AI knowledge capture",
+          introSubtitle: "Capture scattered ideas. Light your knowledge star map.",
+          flowOne: "Capture",
+          flowTwo: "Structure",
+          flowThree: "Explore",
+          chapterType: "Product feature",
+          outroTitle: "Capture ideas. Light your map.",
+          outroBody:
+            "OmniSift turns scattered fragments into structured cards, stores cards locally, and uses a star map and compass to guide what to explore next.",
+          cta: "Download on the App Store",
+          proofAccount: "No account required",
+          proofLocal: "Cards stored locally",
+          proofTracking: "No analytics tracking",
+          rail: ["Capture", "Galaxy", "Compass", "Library", "Topics", "Privacy"],
+          chapters: [
+            {
+              index: "01",
+              kicker: "Capture-first",
+              title: "Save the useful part first",
+              body: "Capture fragments from AI chats, web pages, links, notes, and screenshots before they disappear.",
+              bullets: ["Share Sheet and confirmed clipboard capture", "AI generates title, summary, highlights, and tags", "Readable sources stay with the card"],
+              proof: ["Text", "Links", "Screenshots"],
+              note: "OmniSift starts from capture, not a blank writing page.",
+              focus: "AI turns fragments into structured cards",
+            },
+            {
+              index: "02",
+              kicker: "Knowledge Galaxy",
+              title: "Every card lights the map",
+              body: "Saved cards become topics, entities, and relations, turning scattered saves into a visible personal star map.",
+              bullets: ["Topics become constellations", "Entities reveal repeated ideas", "Relations make routes visible"],
+              proof: ["Topics", "Entities", "Relations"],
+              note: "The map makes accumulated knowledge visible at a glance.",
+              focus: "Topics and relations become visible",
+            },
+            {
+              index: "03",
+              kicker: "Knowledge Compass",
+              title: "See the next route",
+              body: "The compass reads lit areas, repeating patterns, dark zones, and concrete next routes.",
+              bullets: ["Lit areas show what is active", "Patterns show what keeps repeating", "Routes suggest what to explore next"],
+              proof: ["Lit", "Pattern", "Route"],
+              note: "It turns saved knowledge into a direction for the next session.",
+              focus: "The compass points to next steps",
+            },
+            {
+              index: "04",
+              kicker: "Library",
+              title: "Return by topic, source, and search",
+              body: "Summary, source context, tags, entities, original text, and related insights stay together in one card.",
+              bullets: ["Inbox and Library stay separate", "Search and topic filters narrow the view", "Related insights keep context close"],
+              proof: ["Search", "Sources", "Related"],
+              note: "Useful for AI answers, research fragments, web pages, and screenshots.",
+              focus: "Summary, source, and insights stay together",
+            },
+            {
+              index: "05",
+              kicker: "Topic Organization",
+              title: "Keep the map clear as it grows",
+              body: "As the library grows, AI helps merge, rename, and correct generated topics.",
+              bullets: ["Merge duplicate topics", "Rename vague groups", "Correct generated structure"],
+              proof: ["Merge", "Rename", "Correct"],
+              note: "Topic cleanup keeps the star map navigable over time.",
+              focus: "AI helps organize topic structure",
+            },
+            {
+              index: "06",
+              kicker: "Privacy boundary",
+              title: "Local storage, clear processing",
+              body: "No account is required. No analytics tracking. Cards are stored locally; explicitly shared text goes to cloud AI for processing.",
+              bullets: ["No sign-in required", "Cards are stored on device", "Clipboard-assisted capture asks first"],
+              proof: ["Local cards", "No account", "No tracking"],
+              note: "The claim stays precise: OmniSift does not claim fully local AI.",
+              focus: "Settings show the processing boundary",
+            },
+          ],
+        },
+      };
+
+      const selected = copy[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+
+      document.querySelectorAll("[data-copy]").forEach((el) => {
+        const key = el.getAttribute("data-copy");
+        if (selected[key]) el.textContent = selected[key];
+      });
+
+      const railItems = Array.from(document.querySelectorAll(".rail-item"));
+      railItems.forEach((item, index) => {
+        const label = item.querySelector("span");
+        if (label) label.textContent = selected.rail[index];
+      });
+
+      const chapterIndex = document.querySelector("#chapter-index");
+      const chapterKicker = document.querySelector("#chapter-kicker");
+      const chapterTitle = document.querySelector("#chapter-title");
+      const chapterBody = document.querySelector("#chapter-body");
+      const chapterBullets = document.querySelector("#chapter-bullets");
+      const proofRow = document.querySelector("#proof-row");
+      const chapterNote = document.querySelector("#chapter-note");
+
+      function setChapter(index) {
+        const item = selected.chapters[index];
+        chapterIndex.textContent = item.index;
+        chapterKicker.textContent = item.kicker;
+        chapterTitle.textContent = item.title;
+        chapterBody.textContent = item.body;
+        chapterNote.textContent = item.note;
+        chapterBullets.innerHTML = "";
+        proofRow.innerHTML = "";
+        item.bullets.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          chapterBullets.appendChild(li);
+        });
+        item.proof.forEach((text) => {
+          const span = document.createElement("span");
+          span.textContent = text;
+          proofRow.appendChild(span);
+        });
+        railItems.forEach((railItem, railIndex) => {
+          railItem.classList.toggle("active", railIndex === index);
+        });
+      }
+
+      setChapter(0);
+
+      const chapters = [
+        {
+          start: 2.8,
+          duration: 6,
+          video: "#clip-capture",
+          zoom: { from: { scale: 1.08, x: 0, y: -18 }, to: { scale: 1.18, x: -18, y: -82 } },
+          focus: { left: 46, top: 250, width: 392, height: 515, dotX: 385, dotY: 342 },
+        },
+        {
+          start: 8.8,
+          duration: 6,
+          video: "#clip-galaxy",
+          zoom: { from: { scale: 1.02, x: 0, y: 0 }, to: { scale: 1.18, x: -10, y: -86 } },
+          focus: { left: 58, top: 282, width: 370, height: 395, dotX: 252, dotY: 515 },
+        },
+        {
+          start: 14.8,
+          duration: 6.2,
+          video: "#clip-compass",
+          zoom: { from: { scale: 1.08, x: -8, y: -38 }, to: { scale: 1.28, x: -20, y: -166 } },
+          focus: { left: 66, top: 300, width: 360, height: 420, dotX: 247, dotY: 514 },
+        },
+        {
+          start: 21,
+          duration: 6.2,
+          video: "#clip-library",
+          zoom: { from: { scale: 1.08, x: 0, y: -64 }, to: { scale: 1.22, x: -18, y: -184 } },
+          focus: { left: 40, top: 176, width: 408, height: 700, dotX: 408, dotY: 302 },
+        },
+        {
+          start: 27.2,
+          duration: 6.3,
+          video: "#clip-topics",
+          zoom: { from: { scale: 1.04, x: 0, y: 0 }, to: { scale: 1.18, x: -16, y: -128 } },
+          focus: { left: 42, top: 146, width: 404, height: 582, dotX: 250, dotY: 212 },
+        },
+        {
+          start: 33.5,
+          duration: 6,
+          video: "#clip-privacy",
+          zoom: { from: { scale: 1.03, x: 0, y: 0 }, to: { scale: 1.16, x: -12, y: -92 } },
+          focus: { left: 42, top: 134, width: 404, height: 612, dotX: 262, dotY: 575 },
+        },
+      ];
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.set(["#brand-bar", "#phone-stage", "#chapter-panel", "#chapter-rail", "#watermark", "#outro"], {
+        autoAlpha: 0,
+      });
+      tl.set("#intro", { autoAlpha: 1 });
+      tl.set(".demo-clip", { autoAlpha: 0 });
+      tl.set(["#focus-box", "#focus-dot", "#cut-flash"], { autoAlpha: 0 });
+      tl.set("#progress-fill", { width: "0%" });
+
+      tl.from(".intro-icon", { opacity: 0, y: 28, scale: 0.84, duration: 0.68, ease: "power3.out" }, 0.2);
+      tl.from(".intro-title", { opacity: 0, y: 32, duration: 0.62, ease: "power3.out" }, 0.42);
+      tl.from(".intro-subtitle", { opacity: 0, y: 24, duration: 0.54, ease: "power3.out" }, 0.72);
+      tl.from(".intro-flow span", { opacity: 0, y: 16, duration: 0.42, stagger: 0.08, ease: "power3.out" }, 1.02);
+      tl.to("#intro", { autoAlpha: 0, y: -34, duration: 0.45, ease: "power2.in" }, 2.45);
+
+      tl.fromTo("#brand-bar", { autoAlpha: 0, y: -18 }, { autoAlpha: 1, y: 0, duration: 0.46, ease: "power3.out" }, 2.58);
+      tl.fromTo(
+        "#phone-stage",
+        { autoAlpha: 0, x: -46, y: 34, scale: 0.92, rotation: -1.2 },
+        { autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.74, ease: "power3.out" },
+        2.7,
+      );
+      tl.fromTo("#chapter-panel", { autoAlpha: 0, x: 46 }, { autoAlpha: 1, x: 0, duration: 0.62, ease: "power3.out" }, 2.82);
+      tl.fromTo("#chapter-rail", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.56, ease: "power3.out" }, 3.05);
+      tl.fromTo("#watermark", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.44 }, 3.18);
+      tl.to("#phone-stage", { rotation: 0.8, duration: 12, ease: "sine.inOut" }, 7);
+      tl.to("#phone-stage", { rotation: -0.55, duration: 14, ease: "sine.inOut" }, 20);
+      tl.to(".screen-shade", { opacity: 0.36, duration: 2.4, yoyo: true, repeat: 10, ease: "sine.inOut" }, 3);
+
+      chapters.forEach((chapter, index) => {
+        const nextWidth = `${Math.round(((index + 1) / chapters.length) * 100)}%`;
+        const focus = chapter.focus;
+
+        if (index > 0) {
+          tl.to("#chapter-content", { autoAlpha: 0, y: -16, duration: 0.18, ease: "power2.in" }, chapter.start - 0.22);
+          tl.to("#cut-flash", { autoAlpha: 0.85, duration: 0.08, ease: "power1.out" }, chapter.start - 0.06);
+          tl.to("#cut-flash", { autoAlpha: 0, duration: 0.24, ease: "power2.out" }, chapter.start + 0.05);
+        } else {
+          tl.set("#chapter-content", { autoAlpha: 0, y: 22 }, chapter.start - 0.04);
+        }
+
+        tl.call(setChapter, [index], chapter.start);
+        tl.set("#chapter-content", { y: 24 }, chapter.start);
+        tl.to("#chapter-content", { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out" }, chapter.start + 0.05);
+        tl.to("#progress-fill", { width: nextWidth, duration: chapter.duration - 0.2, ease: "none" }, chapter.start + 0.05);
+
+        tl.set(
+          "#focus-box",
+          {
+            left: focus.left,
+            top: focus.top,
+            width: focus.width,
+            height: focus.height,
+          },
+          chapter.start + 0.2,
+        );
+        tl.set("#focus-dot", { left: focus.dotX, top: focus.dotY }, chapter.start + 0.42);
+
+        tl.fromTo(
+          chapter.video,
+          {
+            autoAlpha: 0,
+            scale: chapter.zoom.from.scale,
+            x: chapter.zoom.from.x,
+            y: chapter.zoom.from.y,
+          },
+          { autoAlpha: 1, duration: 0.18, ease: "power1.out" },
+          chapter.start,
+        );
+        tl.to(
+          chapter.video,
+          {
+            scale: chapter.zoom.to.scale,
+            x: chapter.zoom.to.x,
+            y: chapter.zoom.to.y,
+            duration: chapter.duration,
+            ease: "sine.inOut",
+          },
+          chapter.start,
+        );
+        tl.fromTo(
+          "#focus-box",
+          { autoAlpha: 0, scale: 0.96 },
+          { autoAlpha: 1, scale: 1, duration: 0.26, ease: "power2.out" },
+          chapter.start + 0.32,
+        );
+        tl.to("#focus-box", { scale: 1.018, duration: 0.76, yoyo: true, repeat: 4, ease: "sine.inOut" }, chapter.start + 0.68);
+        tl.fromTo(
+          "#focus-dot",
+          { autoAlpha: 0, scale: 0.35 },
+          { autoAlpha: 1, scale: 1, duration: 0.18, ease: "power2.out" },
+          chapter.start + 0.56,
+        );
+        tl.to("#focus-dot", { scale: 1.52, autoAlpha: 0, duration: 0.55, ease: "power2.out" }, chapter.start + 0.88);
+        tl.to("#focus-box", { scale: 1.02, duration: 0.2, ease: "sine.out" }, chapter.start + 0.74);
+        tl.to("#focus-box", { autoAlpha: 0, scale: 1.03, duration: 0.24, ease: "power2.in" }, chapter.start + chapter.duration - 0.28);
+        tl.to(chapter.video, { autoAlpha: 0, duration: 0.18, ease: "power1.in" }, chapter.start + chapter.duration - 0.18);
+      });
+
+      tl.to(["#chapter-panel", "#chapter-rail", "#watermark", "#brand-bar"], { autoAlpha: 0, y: 28, duration: 0.38, ease: "power2.in" }, 39.12);
+      tl.to("#phone-stage", { autoAlpha: 0, x: -34, scale: 0.94, duration: 0.48, ease: "power2.in" }, 39.2);
+      tl.set(["#chapter-panel", "#chapter-rail", "#watermark", "#brand-bar", "#phone-stage", ".demo-clip", "#focus-box", "#focus-dot"], { autoAlpha: 0 }, 39.5);
+      tl.set("#chapter-panel, #chapter-rail, #watermark, #brand-bar", { autoAlpha: 0 }, 39.5);
+      tl.fromTo("#outro", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.64, ease: "power2.out" }, 39.5);
+      tl.fromTo("#outro .outro-icon", { opacity: 0, scale: 0.84, y: 28 }, { opacity: 1, scale: 1, y: 0, duration: 0.62, ease: "power3.out" }, 39.75);
+      tl.fromTo("#outro h2", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.56, ease: "power3.out" }, 40.08);
+      tl.fromTo("#outro p", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 40.38);
+      tl.fromTo(".store-button", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" }, 40.72);
+      tl.fromTo(".privacy-strip span", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.08, ease: "power3.out" }, 41.08);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

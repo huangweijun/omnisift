@@ -89,7 +89,7 @@ struct TopicsView: View {
                 Text(organizationErrorMessage ?? "")
             }
             .sheet(isPresented: $showPaywall) {
-                ProPaywallView()
+                ProPaywallView(source: .starMapOrganization)
             }
         }
     }

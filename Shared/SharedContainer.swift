@@ -75,7 +75,8 @@ let sharedKnowledgeSchema = Schema([
     TopicHierarchyNode.self,
     CardRelation.self,
     KnowledgeEntity.self,
-    KnowledgeRelation.self
+    KnowledgeRelation.self,
+    WeeklyKnowledgeReview.self
 ])
 
 enum OmniSiftSchemaV1: VersionedSchema {
@@ -139,15 +140,32 @@ enum OmniSiftSchemaV3: VersionedSchema {
     }
 }
 
+enum OmniSiftSchemaV4: VersionedSchema {
+    static let versionIdentifier = Schema.Version(4, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [
+            InsightCard.self,
+            Topic.self,
+            TopicHierarchyNode.self,
+            CardRelation.self,
+            KnowledgeEntity.self,
+            KnowledgeRelation.self,
+            WeeklyKnowledgeReview.self
+        ]
+    }
+}
+
 enum OmniSiftMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [OmniSiftSchemaV1.self, OmniSiftSchemaV2.self, OmniSiftSchemaV3.self]
+        [OmniSiftSchemaV1.self, OmniSiftSchemaV2.self, OmniSiftSchemaV3.self, OmniSiftSchemaV4.self]
     }
 
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: OmniSiftSchemaV1.self, toVersion: OmniSiftSchemaV2.self),
-            .lightweight(fromVersion: OmniSiftSchemaV2.self, toVersion: OmniSiftSchemaV3.self)
+            .lightweight(fromVersion: OmniSiftSchemaV2.self, toVersion: OmniSiftSchemaV3.self),
+            .lightweight(fromVersion: OmniSiftSchemaV3.self, toVersion: OmniSiftSchemaV4.self)
         ]
     }
 }
@@ -261,4 +279,148 @@ private func sharedAttachmentsDirectoryURL() -> URL? {
     FileManager.default
         .containerURL(forSecurityApplicationGroupIdentifier: appGroupID)?
         .appendingPathComponent("Attachments", isDirectory: true)
+}
+
+struct QueuedSharedCapture: Codable {
+    let id: UUID
+    let rawText: String
+    let sourceApp: String?
+    let sourceURLString: String?
+    let sourceTitle: String?
+    let attachmentFileName: String?
+    let extractionStatus: ExtractionStatus
+    let contentType: CapturedContentType
+    let captureMethod: CaptureMethod
+    let createdAt: Date
+
+    init(
+        id: UUID = UUID(),
+        rawText: String,
+        sourceApp: String? = nil,
+        sourceURLString: String? = nil,
+        sourceTitle: String? = nil,
+        attachmentFileName: String? = nil,
+        extractionStatus: ExtractionStatus,
+        contentType: CapturedContentType,
+        captureMethod: CaptureMethod,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.rawText = rawText
+        self.sourceApp = sourceApp
+        self.sourceURLString = sourceURLString
+        self.sourceTitle = sourceTitle
+        self.attachmentFileName = attachmentFileName
+        self.extractionStatus = extractionStatus
+        self.contentType = contentType
+        self.captureMethod = captureMethod
+        self.createdAt = createdAt
+    }
+}
+
+struct PendingSharedCaptureFile {
+    let fileName: String
+    let capture: QueuedSharedCapture
+}
+
+private enum SharedCaptureQueueError: LocalizedError {
+    case appGroupUnavailable(String)
+    case invalidQueueFileName
+
+    var errorDescription: String? {
+        switch self {
+        case .appGroupUnavailable(let identifier):
+            return "App Group container is not available: \(identifier)"
+        case .invalidQueueFileName:
+            return "The pending share file name is invalid."
+        }
+    }
+}
+
+func enqueueSharedCapture(_ capture: QueuedSharedCapture) throws {
+    guard let directoryURL = pendingSharedCapturesDirectoryURL() else {
+        throw SharedCaptureQueueError.appGroupUnavailable(appGroupID)
+    }
+
+    try FileManager.default.createDirectory(
+        at: directoryURL,
+        withIntermediateDirectories: true
+    )
+
+    let fileName = "\(capture.id.uuidString).json"
+    let fileURL = directoryURL.appendingPathComponent(fileName, isDirectory: false)
+    let data = try JSONEncoder.sharedCaptureQueueEncoder.encode(capture)
+    try data.write(to: fileURL, options: .atomic)
+}
+
+func pendingSharedCaptureFiles() throws -> [PendingSharedCaptureFile] {
+    guard let directoryURL = pendingSharedCapturesDirectoryURL() else {
+        throw SharedCaptureQueueError.appGroupUnavailable(appGroupID)
+    }
+
+    guard FileManager.default.fileExists(atPath: directoryURL.path) else {
+        return []
+    }
+
+    let fileURLs = try FileManager.default.contentsOfDirectory(
+        at: directoryURL,
+        includingPropertiesForKeys: nil
+    )
+
+    return fileURLs
+        .filter { isValidPendingSharedCaptureFileName($0.lastPathComponent) }
+        .compactMap { fileURL in
+            guard let data = try? Data(contentsOf: fileURL),
+                  let capture = try? JSONDecoder.sharedCaptureQueueDecoder.decode(QueuedSharedCapture.self, from: data) else {
+                return nil
+            }
+            return PendingSharedCaptureFile(fileName: fileURL.lastPathComponent, capture: capture)
+        }
+        .sorted { $0.capture.createdAt < $1.capture.createdAt }
+}
+
+func deletePendingSharedCapture(fileName: String) throws {
+    guard isValidPendingSharedCaptureFileName(fileName),
+          let directoryURL = pendingSharedCapturesDirectoryURL() else {
+        throw SharedCaptureQueueError.invalidQueueFileName
+    }
+
+    let fileURL = directoryURL.appendingPathComponent(fileName, isDirectory: false)
+    guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+    try FileManager.default.removeItem(at: fileURL)
+}
+
+private func pendingSharedCapturesDirectoryURL() -> URL? {
+    FileManager.default
+        .containerURL(forSecurityApplicationGroupIdentifier: appGroupID)?
+        .appendingPathComponent("PendingShares", isDirectory: true)
+}
+
+private func isValidPendingSharedCaptureFileName(_ fileName: String) -> Bool {
+    guard !fileName.isEmpty,
+          fileName == (fileName as NSString).lastPathComponent,
+          !fileName.contains(".."),
+          !fileName.contains("/"),
+          !fileName.contains("\\") else {
+        return false
+    }
+
+    let pattern = #"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\.json$"#
+    return fileName.range(of: pattern, options: .regularExpression) != nil
+}
+
+private extension JSONEncoder {
+    static var sharedCaptureQueueEncoder: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }
+}
+
+private extension JSONDecoder {
+    static var sharedCaptureQueueDecoder: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }
 }

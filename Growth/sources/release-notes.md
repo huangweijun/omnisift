@@ -17,7 +17,8 @@ App Store URL: https://apps.apple.com/us/app/omnisift/id6773056945?uo=4
 - Knowledge compass for lit themes, dim areas, patterns, and next routes
 - Related insights discovery
 - Free tier with 5 AI processing uses per day
-- Pro tier designed for 50 AI processing uses per day
+- First weekly review is free after 4 processed cards
+- Pro adds weekly reviews, AI star-map organization, 50 AI processing uses per day, and 12 weeks of local review history
 - Pro first-release pricing planned at ¥12/month or ¥68/year when available through App Store subscriptions
 
 ## Public CTA after App Store approval

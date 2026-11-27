@@ -1,0 +1,20 @@
+{
+  "name": "promovideohyperframes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 preview",
+    "check": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 lint && PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 validate --timeout 8000 && PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 inspect --samples 10",
+    "doctor": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 doctor",
+    "snapshot": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 snapshot --at 1,6,12,18,24,31,38,42",
+    "render": "npm run render:zh",
+    "render:zh": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 render --composition index.html --variables-file variants/zh.json --video-frame-format png --low-memory-mode --quality high --workers 1 -o renders/omnisift-promo-zh.mp4",
+    "render:en": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 render --composition compositions/index-en.html --variables-file variants/en.json --video-frame-format png --low-memory-mode --quality high --workers 1 -o renders/omnisift-promo-en.mp4",
+    "publish": "PATH=\"$PWD/node_modules/@ffmpeg-installer/darwin-arm64:$PWD/node_modules/@ffprobe-installer/darwin-arm64:$PATH\" npx --yes hyperframes@0.6.104 publish"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "gsap": "^3.15.0"
+  }
+}

@@ -35,7 +35,10 @@ struct CardListView: View {
         NavigationStack {
             Group {
                 if cards.isEmpty {
-                    EmptyStateView()
+                    ScrollView {
+                        EmptyStateView()
+                            .padding(.top, 8)
+                    }
                 } else {
                     ScrollView {
                         LazyVStack(spacing: 16) {
@@ -97,7 +100,7 @@ struct CardListView: View {
                 CardDetailView(card: card)
             }
             .sheet(isPresented: Bindable(aiService).showLimitReachedPaywall) {
-                ProPaywallView()
+                ProPaywallView(source: .dailyLimit)
             }
         }
     }

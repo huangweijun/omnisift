@@ -1,6 +1,6 @@
 # OmniSift Make Auto Publisher Setup
 
-Goal: generate launch posts automatically and send them to Make for compliant publishing. Do not use browser automation to disguise automated actions as human activity.
+Goal: generate launch posts and daily conversation opportunities for compliant promotion. Do not use browser automation to disguise automated actions as human activity.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ Growth/queue/launch-week.json
   -> GitHub Actions: Promotion Publisher
   -> dry-run artifact OR Make webhook
   -> Make router
-  -> Buffer / Reddit / LinkedIn / Notion / draft queues / official platform APIs
+  -> native/manual posting tasks / Reddit / LinkedIn / Notion / draft queues / official platform APIs
 ```
 
 ## Recommended Publisher
@@ -19,7 +19,7 @@ Use Make first.
 
 Make is the default for OmniSift because it is easier to operate than n8n, cheaper to start than Zapier, and flexible enough to route by `post.channel`.
 
-Use Buffer as a publishing layer behind Make when a social platform is easier to connect through Buffer than directly through Make.
+Do not use Buffer for X publishing or scheduling. The current X account is in warm-up mode, and third-party scheduling adds avoidable account-risk surface.
 
 ## Default Safe Mode
 
@@ -71,10 +71,10 @@ Webhook module:
 
 Recommended channel actions:
 
-- `x`: Buffer queue or X module/API.
-- `threads`: Buffer queue if available on the connected Buffer account.
-- `reddit`: use Make's verified Reddit app to auto-post to the owner profile subreddit first. Do not auto-post to third-party communities unless their rules and account eligibility are explicitly confirmed.
-- `linkedin`: LinkedIn page post or Buffer queue.
+- `x`: paused for live publishing during account warm-up. Use the Social Conversation Radar to find relevant threads and draft personal-account replies. Publish occasional original posts manually in the native X composer only after review.
+- `threads`: draft task only until a native account is created and warmed up.
+- `reddit`: paused for live posting while the account/community is under Reddit review. Use the Social Conversation Radar to find relevant communities and draft comments; do not auto-comment or auto-post to third-party communities.
+- `linkedin`: LinkedIn page post or draft task after the page is created.
 - `jike`: Notion/Google Sheet draft queue.
 - `video-caption`: Notion/Google Sheet task for short video production.
 - `producthunt-draft`: Notion/Google Sheet launch draft.
@@ -82,39 +82,67 @@ Recommended channel actions:
 
 If a platform does not provide an official API or approved integration, route the post to a draft task rather than simulating human browser activity.
 
-## Reddit Route
+## X And Reddit Conversation Route
 
-Buffer does not expose Reddit as a connectable channel in the current Buffer account, so route Reddit through Make instead.
+X and Reddit live publishing are paused during account warm-up. The current compliant workflow is discovery-first:
 
-Safe autopilot version:
+```text
+Social Conversation Radar
+  -> X search-review links
+  -> official Reddit API if credentials are configured, otherwise Reddit search-review links
+  -> Growth/outbox/social-opportunities/YYYY-MM-DD.md
+  -> human review of subreddit rules and thread fit
+  -> optional manual personal-account reply with disclosure when OmniSift is mentioned
+```
+
+Run locally:
+
+```bash
+node Growth/scripts/social_opportunity_radar.mjs
+```
+
+GitHub Actions workflow: `Social Conversation Radar`.
+
+Optional official API credentials:
+
+- `REDDIT_CLIENT_ID`
+- `REDDIT_CLIENT_SECRET`
+- `REDDIT_ACCESS_TOKEN`
+- `REDDIT_USER_AGENT`
+
+Do not use browser automation to simulate human commenting or avoid X/Reddit safety systems.
+
+Buffer is not part of the current publishing path. If live Reddit posting is restored later, route it through Make's verified Reddit app and only to owned or explicitly approved destinations.
+
+Paused live-posting version:
 
 ```text
 Custom webhook
   -> Router
   -> filter: post.channel = reddit
   -> Data Store: create "published/draft audit" row
-  -> Reddit: submit a self post to the owner profile subreddit
+  -> stop / draft queue while Reddit account status is under review
 ```
 
 Map these fields:
 
-- Subreddit: `post.subreddit` (`u_InterestingEye6675` for the current owner profile)
+- Subreddit: `post.subreddit` (`OmniSiftApp` for the owned OmniSift community)
 - Title: `post.title`
 - Body: `post.text`
 - Kind: `post.kind` (`self`)
 - Mode: `post.redditMode`
 - Source id: `post.id`
 
-The current safe live Reddit mode is `redditMode=profile`. The publisher permits profile posting only when `post.subreddit` matches `Growth/promotion-policy.json`.
+The current safe live X/Reddit mode is none. `Growth/promotion-policy.json` sets `autoPublishChannels=[]`, `allowCommunityPosting=false`, and `conversationDiscovery.autoComment=false`.
 
-When moving from profile posting to community posting, update the policy and Make route only after the subreddit is chosen and its rules allow the post:
+When moving beyond discovery into a specific community, update the policy and Make route only after the subreddit is chosen and its rules allow the post:
 
 - Kind: `self`
 - Subreddit: the approved subreddit name, without `/r/`
 - Title: `post.title`
 - Text: `post.text`
 
-The local publisher blocks community Reddit posts unless `PROMOTION_ALLOW_LIVE_REDDIT=true` is set explicitly or `allowCommunityPosting` is enabled in the promotion policy.
+The local publisher blocks live Reddit posts in webhook mode unless `allowCommunityPosting` is enabled and the subreddit is on the policy allowlist, or `PROMOTION_ALLOW_LIVE_REDDIT=true` is set explicitly for a controlled manual run.
 
 ## GitHub Configuration
 
@@ -178,10 +206,10 @@ If the header is missing or wrong, Make should stop the scenario before the rout
 - X posts over 280 characters
 - Reddit posts without a title
 - Reddit titles over 300 characters
-- Reddit community publishing unless explicitly enabled after subreddit rules are confirmed
+- Reddit community publishing unless explicitly enabled and allowlisted after subreddit rules are confirmed
 - Reddit profile publishing to any profile other than the policy-approved owner profile
 
-`PROMOTION_CHANNELS` should stay narrow until each Make route is connected to an official platform integration or a draft/audit queue. OmniSift currently uses `x,reddit`.
+`PROMOTION_CHANNELS` should stay narrow until each Make route is connected to an official platform integration or a draft/audit queue. OmniSift currently does not live-publish X or Reddit during account warm-up. Both are handled by the separate conversation radar. Do not route X through Buffer.
 
 Keep platform credentials outside Git:
 
@@ -195,6 +223,6 @@ The workflow runs every day at `01:30 UTC`.
 
 Launch day is calculated from `PROMOTION_LAUNCH_START`.
 
-Scheduled runs stop publishing automatically after the last configured queue day. Use a manual `PROMOTION_DAY` override only when intentionally replaying a day; replaying an X post too soon can be rejected by Buffer as a duplicate.
+Scheduled runs stop publishing automatically after the last configured queue day. Use a manual `PROMOTION_DAY` override only when intentionally replaying a day into a dry-run artifact or draft queue.
 
 For the first run, keep `PROMOTION_PUBLISH_MODE=dry-run`. After confirming the Make route works, switch to `webhook`.

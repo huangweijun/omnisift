@@ -14,7 +14,7 @@ No. OmniSift does not require an account or sign-in for the first release.
 
 ## Is OmniSift private?
 
-OmniSift does not use analytics services, advertising frameworks, or tracking technologies. Cards are stored locally on device. Text explicitly shared to OmniSift is sent to cloud AI for processing only.
+Cards and weekly reviews are stored locally. Text explicitly shared to OmniSift is sent to cloud AI only during processing. A self-hosted product funnel records allowlisted events without card content, titles, URLs, tags, search terms, clipboard content, account identifiers, IDFA, or advertising tracking. Raw events are aggregated and deleted after 90 days.
 
 ## What apps does OmniSift support?
 
@@ -30,8 +30,8 @@ Apple Notes and Notion are good places to write and organize notes. Readwise and
 
 ## What is the free plan?
 
-The free plan includes 5 AI processing uses per day.
+The free plan includes 5 AI processing uses per day and the first complete weekly review after 4 processed cards.
 
 ## What does OmniSift Pro include?
 
-OmniSift Pro is designed for 50 AI processing uses per day. First-release pricing is planned at ¥12/month or ¥68/year when available through App Store subscriptions.
+OmniSift Pro includes 50 AI processing uses per day, a new weekly review with judgments, knowledge gaps and next actions, AI star-map organization, and up to 12 weeks of local review history. Pricing remains ¥12/month or ¥68/year, with a 7-day introductory trial when available through the App Store.

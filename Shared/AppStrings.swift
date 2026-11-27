@@ -128,6 +128,31 @@ struct AppStrings {
     var instructionShare: String { text("Tap the Share button", "点击系统分享按钮") }
     var instructionChooseApp: String { text("Choose OmniSift", "选择知漏") }
     var instructionAI: String { text("AI extracts, classifies & links it", "智能提取、归类并建立关联") }
+    var createFirstCardInSafari: String { text("Create First Card in Safari", "用 Safari 创建第一张卡片") }
+    var firstCardSafariDescription: String {
+        text(
+            "Practice the real Share Sheet flow with a guided Safari page.",
+            "用 Safari 引导页练习一次真实的分享流程。"
+        )
+    }
+    var firstCardSafariNote: String {
+        text(
+            "You will leave OmniSift briefly. Come back after the share panel closes.",
+            "会短暂离开知漏。分享面板关闭后再回来看卡片。"
+        )
+    }
+    var firstCardGuideTitle: String { text("Before Safari opens", "打开 Safari 前") }
+    var firstCardGuideDescription: String {
+        text(
+            "In Safari, tap the Share button, choose OmniSift, then tap Save. OmniSift will confirm when the card is saved.",
+            "在 Safari 里点击分享按钮，选择知漏，然后点保存。保存成功后知漏会给出确认。"
+        )
+    }
+    var firstCardStepOpenShare: String { text("Tap Safari's Share button", "点击 Safari 的分享按钮") }
+    var firstCardStepChooseOmniSift: String { text("Choose OmniSift. If hidden, tap More first.", "选择知漏。如果没看到，先点“更多”。") }
+    var firstCardStepTapSave: String { text("Tap Save and wait for the saved checkmark.", "点击保存，等到出现已保存确认。") }
+    var openSafari: String { text("Open Safari", "打开 Safari") }
+    var openingSafari: String { text("Opening Safari...", "正在打开 Safari...") }
     var clipboardXiaohongshuTitle: String { text("Xiaohongshu link copied", "发现小红书链接") }
     var clipboardXiaohongshuMessage: String { text("Collect this copied link into OmniSift?", "要收集到知漏吗？") }
     var clipboardImageTitle: String { text("Image copied", "发现复制的图片") }
@@ -221,6 +246,39 @@ struct AppStrings {
     var knowledgeGaps: String { text("Dim Areas", "知识暗区") }
     var explorationDirections: String { text("Next Routes", "下一条路线") }
     var recommendedSearches: String { text("Search Prompts", "搜索提示") }
+    var weeklyReview: String { text("Weekly Review", "每周知识复盘") }
+    var weeklyReviewHistory: String { text("Review History", "历史复盘") }
+    var keepWeeklyReviewsComing: String { text("Keep your weekly reviews coming", "让知识复盘持续发生") }
+    var weeklyReviewUpgradeDescription: String {
+        text(
+            "Start Pro after seeing your first review to get a new synthesis every week.",
+            "已经看过第一份复盘。开启专业版后，每周继续获得新的判断、盲区和行动建议。"
+        )
+    }
+    var startSevenDayTrial: String { text("Start 7-Day Pro Trial", "开始 7 天专业版试用") }
+    func reviewHistoryCount(_ count: Int) -> String {
+        text("\(count) saved reviews, up to 12 weeks", "已保存 \(count) 份，最多保留 12 周")
+    }
+    func reviewSourceCards(_ count: Int) -> String {
+        text("Based on \(count) processed cards", "基于 \(count) 张已整理卡片")
+    }
+    func reviewWeek(_ start: Date, _ end: Date) -> String {
+        let startText = start.formatted(.dateTime.month().day().locale(locale))
+        let endText = end.addingTimeInterval(-1).formatted(.dateTime.month().day().locale(locale))
+        return text("\(startText) - \(endText)", "\(startText) - \(endText)")
+    }
+    func weeklyReviewDenial(_ reason: WeeklyReviewPolicy.DenialReason) -> String {
+        switch reason {
+        case .notEnoughCards(let required):
+            return text("Process at least \(required) cards first.", "请先完成至少 \(required) 张卡片的整理。")
+        case .proRequired:
+            return text("Pro is required for new weekly reviews after the first free review.", "首份免费复盘后，需要专业版才能生成新的每周复盘。")
+        case .alreadyGenerated:
+            return text("This week's review and one refresh are already complete.", "本周复盘和一次额外刷新均已完成。")
+        case .needsMoreCards(let required):
+            return text("Process \(required) more cards to refresh this week's review.", "再整理 \(required) 张新卡片即可刷新本周复盘。")
+        }
+    }
     func compassUpdated(_ date: Date) -> String {
         switch language {
         case .english: "Updated \(relativeAge(since: date))"
@@ -456,9 +514,9 @@ struct AppStrings {
     }
 
     var proDailyAIProcessing: String { text("50 AI processing uses per day", "每日 50 次智能处理") }
-    var premiumCardTemplates: String { text("Premium card templates", "高级卡片模板") }
-    var exportWithoutWatermark: String { text("Export without watermark", "无水印导出") }
-    var priorityProcessing: String { text("Priority processing", "优先处理") }
+    var proWeeklyReview: String { text("A weekly review with judgments, gaps, and next actions", "每周生成包含判断、盲区与下一步行动的知识复盘") }
+    var proStarMapOrganization: String { text("AI organization for your knowledge star map", "用 AI 自动整理知识星图层级") }
+    var proReviewHistory: String { text("Keep up to 12 weeks of review history", "保留最近 12 周复盘历史") }
     var subscribe: String { text("Subscribe", "订阅") }
 
     var dataStoreUnavailableTitle: String { text("Unable to open OmniSift data", "无法打开知漏数据") }
@@ -479,6 +537,11 @@ struct AppStrings {
     var shareNoReadablePreview: String { text("No readable preview yet. The source will still be saved.", "暂时没有可读预览，仍会保留来源。") }
     var save: String { text("Save", "保存") }
     var saving: String { text("Saving...", "保存中...") }
+    var preparingCapture: String { text("Preparing...", "准备中...") }
+    var saved: String { text("Saved", "已保存") }
+    var shareSavingFeedback: String { text("Saving to OmniSift...", "正在保存到知漏...") }
+    var shareSavedFeedback: String { text("Saved. OmniSift will organize it in the app.", "已保存。知漏会在 App 内继续整理。") }
+    var shareSavedStatus: String { text("Saved", "已保存") }
     var shareSaveError: String { text("Could not save. Please try again.", "无法保存，请重试。") }
     var imageCapturedForOCR: String { text("Image captured for OCR", "已采集图片，等待文字识别") }
     var shareExtensionUnavailableTitle: String { text("Unable to open OmniSift", "无法打开知漏") }

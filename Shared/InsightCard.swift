@@ -308,6 +308,59 @@ final class KnowledgeRelation {
     }
 }
 
+/// A persisted weekly synthesis generated from the user's processed cards.
+/// Reviews remain readable after a subscription expires; access checks only
+/// apply when a new review is generated.
+@Model
+final class WeeklyKnowledgeReview {
+    var id: UUID
+    var weekStart: Date
+    var weekEnd: Date
+    var generatedAt: Date
+    var sourceCardCount: Int
+    var refreshIndex: Int
+    var headline: String
+    var focusSummary: String
+    var emergingJudgments: [String]
+    var knowledgeGaps: [String]
+    var explorationDirections: [String]
+    var recommendedSearches: [String]
+    var confidence: Double
+    var languageKey: String
+
+    init(
+        id: UUID = UUID(),
+        weekStart: Date,
+        weekEnd: Date,
+        generatedAt: Date = Date(),
+        sourceCardCount: Int,
+        refreshIndex: Int = 0,
+        headline: String,
+        focusSummary: String,
+        emergingJudgments: [String],
+        knowledgeGaps: [String],
+        explorationDirections: [String],
+        recommendedSearches: [String],
+        confidence: Double,
+        languageKey: String
+    ) {
+        self.id = id
+        self.weekStart = weekStart
+        self.weekEnd = weekEnd
+        self.generatedAt = generatedAt
+        self.sourceCardCount = sourceCardCount
+        self.refreshIndex = refreshIndex
+        self.headline = headline
+        self.focusSummary = focusSummary
+        self.emergingJudgments = emergingJudgments
+        self.knowledgeGaps = knowledgeGaps
+        self.explorationDirections = explorationDirections
+        self.recommendedSearches = recommendedSearches
+        self.confidence = confidence
+        self.languageKey = languageKey
+    }
+}
+
 extension String {
     var normalizedKnowledgeKey: String {
         trimmingCharacters(in: .whitespacesAndNewlines)

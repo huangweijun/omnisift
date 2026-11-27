@@ -1,9 +1,64 @@
 {
   "version": "2026-06-04-autopilot",
   "approvalPolicy": {
-    "autoPublishChannels": ["x", "reddit"],
+    "autoPublishChannels": [],
+    "conversationDiscovery": {
+      "enabled": true,
+      "autoComment": false,
+      "personalAccountFirst": true,
+      "requireHumanReview": true,
+      "disallowLinksUnlessAsked": true,
+      "maxCandidatesPerPlatform": 8,
+      "minRelevanceScore": 3,
+      "x": {
+        "enabled": true,
+        "searchQueries": [
+          "\"how do you save\" \"ChatGPT\"",
+          "\"I keep losing\" \"ChatGPT\"",
+          "\"AI answers\" \"where do you save\"",
+          "\"iPhone\" \"share sheet\" \"notes\"",
+          "\"web clipper\" \"iOS\" \"recommend\"",
+          "\"Obsidian\" \"mobile capture\"",
+          "\"Notion\" \"web clipper\" \"iPhone\"",
+          "\"read later\" \"AI\" \"notes\"",
+          "\"PKM\" \"mobile capture\"",
+          "\"Claude\" \"save answers\""
+        ]
+      },
+      "reddit": {
+        "enabled": true,
+        "requireRuleReview": true,
+        "seedSubreddits": [
+          "iosapps",
+          "iphone",
+          "productivity",
+          "getdisciplined",
+          "PKMS",
+          "ObsidianMD",
+          "Notion",
+          "ChatGPT",
+          "ClaudeAI",
+          "SideProject",
+          "SaaS"
+        ],
+        "searchQueries": [
+          "\"how do you save\" ChatGPT answers",
+          "\"save ChatGPT\" \"iPhone\"",
+          "\"AI answers\" \"notes\"",
+          "\"mobile capture\" \"PKM\"",
+          "\"Obsidian\" \"mobile capture\"",
+          "\"Notion\" \"web clipper\" \"iPhone\"",
+          "\"share sheet\" \"notes\" \"iOS\"",
+          "\"read later\" \"AI\" \"notes\"",
+          "\"Claude\" \"save answers\"",
+          "\"knowledge management\" \"iPhone\""
+        ],
+        "blockedSubreddits": []
+      }
+    },
     "reddit": {
       "profileSubreddit": "u_InterestingEye6675",
+      "approvedCommunitySubreddits": ["OmniSiftApp"],
       "allowCommunityPosting": false
     }
   }

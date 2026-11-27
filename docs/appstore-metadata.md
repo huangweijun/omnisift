@@ -50,7 +50,7 @@ PRIVACY FIRST
 
 • All cards stored locally on your device
 • No account required — start using immediately
-• No tracking, no analytics, no data mining
+• No advertising or cross-app tracking; product events never include knowledge content
 • Text is sent to the OmniSift cloud processing API only during processing — nothing is stored on servers
 
 EXPORT & SHARE
@@ -59,8 +59,8 @@ Turn any knowledge card into a beautiful shareable image. Perfect for social med
 
 PRICING
 
-• Free: 5 processing uses per day
-• Pro: 50 uses per day — ¥12/month or ¥68/year
+• Free: 5 processing uses per day and the first weekly review after 4 processed cards
+• Pro: weekly reviews, AI star-map organization, 50 uses per day, and 12-week local history — ¥12/month or ¥68/year
 
 Built for curious minds who consume knowledge across dozens of apps and refuse to let insights slip away.
 
@@ -98,7 +98,7 @@ Built for curious minds who consume knowledge across dozens of apps and refuse t
 
 • 所有卡片存储在本地设备
 • 无需注册账号——即开即用
-• 无追踪、无分析、无数据挖掘
+• 无广告或跨 App 追踪；产品事件不包含任何知识内容
 • 文本仅在处理时发送至 OmniSift 云端处理 API，服务器不存储任何内容
 
 导出与分享
@@ -107,8 +107,8 @@ Built for curious minds who consume knowledge across dozens of apps and refuse t
 
 定价
 
-• 免费版：每日 5 次处理
-• Pro 版：每日 50 次——¥12/月 或 ¥68/年
+• 免费版：每日 5 次处理，累计 4 张卡片后获得首份每周复盘
+• Pro 版：每周复盘、AI 星图整理、每日 50 次处理和 12 周本地历史——¥12/月 或 ¥68/年
 
 为那些在数十个 App 中汲取知识、不愿让任何灵感溜走的好奇心而生。
 
